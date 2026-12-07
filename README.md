@@ -241,7 +241,7 @@ Una respuesta de error (por ejemplo, pedir más unidades de las que hay) se ve a
 
 ```json
 { "status": 422, "codigo": "REGLA_NEGOCIO",
-  "detail": "Existencias insuficientes de Arroz 500 g en Bodega Puerto: disponible 135, solicitado 1135." }
+  "detail": "Existencias insuficientes de Arroz 500 g en Bodega Puerto: disponible 155, solicitado 999999." }
 ```
 
 ### Contratos HTTP (resumen)
@@ -347,15 +347,15 @@ con código 0 solo si todas coinciden). El stock se lee en inventario, no en el 
 | Un transportador no puede crear despachos / consultar inventario | 403 / 403 | 403 / 403 |
 | Despacho sin datos | 400, `VALIDACION`, señala `clienteId` | 400, `VALIDACION`, `clienteId` |
 | Pedir más unidades de las que hay | 422 «Existencias insuficientes… disponible N» | 422, con el mensaje |
-| Crear despacho de 5 unidades | 201, `PENDIENTE`, stock sin cambio | 201, `PENDIENTE`, 135 → 135 |
-| Dar salida | `EN_RUTA`, stock −5 | `EN_RUTA`, 135 → 130 |
-| Repetir «dar salida» | `EN_RUTA`, **no** descuenta otra vez | `EN_RUTA`, 130 → 130 |
-| Entregar | `ENTREGADO`, stock sin cambio | `ENTREGADO`, 130 → 130 |
+| Crear despacho de 5 unidades | 201, `PENDIENTE`, stock sin cambio | 201, `PENDIENTE`, 160 → 160 |
+| Dar salida | `EN_RUTA`, stock −5 | `EN_RUTA`, 160 → 155 |
+| Repetir «dar salida» | `EN_RUTA`, **no** descuenta otra vez | `EN_RUTA`, 155 → 155 |
+| Entregar | `ENTREGADO`, stock sin cambio | `ENTREGADO`, 155 → 155 |
 | Devolver sin motivo | 422 | 422 |
-| Salida de 3 y devolución con motivo | stock −3, luego +3 | 127, luego 130 |
+| Salida de 3 y devolución con motivo | stock −3, luego +3 | 152, luego 155 |
 | Cancelar pendiente / cancelar uno que ya salió | `CANCELADO` / 422 | `CANCELADO` / 422 |
 | **Inventario apagado**: dar salida | 503 `SERVICIO_NO_DISPONIBLE`, despacho sigue `PENDIENTE` | 503, `PENDIENTE` |
-| **Inventario de vuelta**: repetir la orden | `EN_RUTA`, descontado **una** sola vez | `EN_RUTA`, 130 → 126 |
+| **Inventario de vuelta**: repetir la orden | `EN_RUTA`, descontado **una** sola vez | `EN_RUTA`, 155 → 151 |
 
 **Comparación con la versión anterior (monolito).** Las pantallas y reglas de negocio son las mismas, salvo las dos
 funciones que solo conserva el monolito (ver [sección 9](#9-qué-se-migró-qué-se-conservó-y-qué-queda-pendiente)); lo
