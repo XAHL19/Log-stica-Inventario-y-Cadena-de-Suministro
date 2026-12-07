@@ -225,6 +225,10 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8094/api/despachos -Headers
 '@
 ```
 
+> **Acentos en Windows PowerShell 5.1.** El `Invoke-RestMethod` de esa versión lee las respuestas JSON como Latin-1, así
+> que en la consola los acentos pueden verse mal (por ejemplo «La BahÃ­a»). Es solo la pantalla: los datos están bien.
+> Con PowerShell 7 se ven correctos.
+
 El mismo recorrido con `curl`:
 
 ```bash
