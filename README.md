@@ -70,7 +70,8 @@ Reglas de la arquitectura:
 
 Todos los comandos se ejecutan desde la carpeta raíz del repositorio, en PowerShell.
 
-**1. Clonar.**
+**1. Obtener el código.** Si recibió el ZIP, descomprímalo y abra PowerShell dentro de la carpeta resultante (la que
+contiene este `README.md`). Si lo trae de GitHub:
 
 ```powershell
 git clone https://github.com/XAHL19/Log-stica-Inventario-y-Cadena-de-Suministro.git xio
@@ -352,8 +353,9 @@ con código 0 solo si todas coinciden). El stock se lee en inventario, no en el 
 | **Inventario apagado**: dar salida | 503 `SERVICIO_NO_DISPONIBLE`, despacho sigue `PENDIENTE` | 503, `PENDIENTE` |
 | **Inventario de vuelta**: repetir la orden | `EN_RUTA`, descontado **una** sola vez | `EN_RUTA`, 130 → 126 |
 
-**Comparación con la versión anterior (monolito).** Las pantallas y reglas de negocio son las mismas; lo que cambia es
-*dónde* se ejecutan:
+**Comparación con la versión anterior (monolito).** Las pantallas y reglas de negocio son las mismas, salvo las dos
+funciones que solo conserva el monolito (ver [sección 9](#9-qué-se-migró-qué-se-conservó-y-qué-queda-pendiente)); lo
+que cambia es *dónde* se ejecutan:
 
 | | Monolito (`monolito-referencia`) | Microservicios |
 |---|---|---|
@@ -368,18 +370,27 @@ con código 0 solo si todas coinciden). El stock se lee en inventario, no en el 
 
 ## 9. Qué se migró, qué se conservó y qué queda pendiente
 
-**Migrado** (misma funcionalidad que el monolito, ahora detrás de una API propia): usuarios y roles; categorías,
+**Migrado** (misma funcionalidad que el monolito, salvo lo que indica la tabla siguiente, ahora detrás de una API
+propia): usuarios y roles; categorías,
 productos, proveedores y clientes; bodegas; entradas, salidas (con sus conceptos), transferencias y anulaciones;
 inventario con mínimos, máximos y alertas; movimientos y reportes (CSV); despachos con estados y seguimiento.
 
-**Conservado igual:** reglas de negocio y mensajes de validación; los cuatro roles y sus permisos; los datos de
-demostración (reescritos por servicio); la presentación (rediseñada).
+**Se mantuvo:** reglas de negocio y mensajes de validación; los cuatro roles y sus permisos; los datos de demostración
+(reescritos por servicio) y las mismas pantallas (con diseño nuevo).
+
+**Solo en la versión anterior.** Comparadas las rutas y las pantallas de ambas versiones, estas son las dos funciones
+que el monolito tiene y esta versión **no**; siguen disponibles en [`monolito-referencia/`](monolito-referencia/):
+
+| Función | En el monolito | En esta versión | Por qué |
+|---|---|---|---|
+| Eliminar productos, clientes, proveedores y bodegas | Borrado definitivo; la base de datos lo impedía si tenían registros relacionados | Solo se pueden **inactivar** (`PATCH /{id}/estado`). Las categorías sin productos sí se siguen eliminando | Sin llaves foráneas entre servicios, ya nadie impide borrar un producto que inventario o despachos todavía referencian por su identificador; inactivar conserva el historial y evita identificadores huérfanos |
+| Reportes imprimibles (`/reportes/inventario` y `/reportes/movimientos`) | Páginas con totales y botón «Imprimir / PDF», además del CSV | La información se consulta en *Existencias* y *Movimientos* (con sus filtros) y se descarga en CSV; **no** hay páginas de impresión ni el botón | Quedó fuera del alcance de la migración; el CSV, que abre Excel, cubre el uso de exportar |
 
 **Nuevo en esta versión:** tablero por rol con cifras de cada módulo; estado de los módulos en vivo para el
 administrador; confirmaciones y mensajes de error en las pantallas; bloqueo de cuentas por intentos fallidos;
 operaciones idempotentes y recuperación de fallas parciales entre inventario y despachos.
 
-**Recortes de alcance y pendientes (decisiones conscientes de este laboratorio):**
+**Otros pendientes y límites (decisiones conscientes de este laboratorio):**
 
 * **Datos del proyecto anterior:** no se trasladan registros. Cada servicio carga sus propios datos ficticios
   (`sql/<servicio>/02_datos_demo.sql`); los datos de prueba del monolito quedan en `monolito-referencia/sql` solo como
@@ -420,7 +431,7 @@ operaciones idempotentes y recuperación de fallas parciales entre inventario y 
 │   └── src/main/java/…/{web,servicio,dominio,repositorio,cliente,seguridad,config}
 ├── portal-web/
 │   └── src/main/{java/…/{web,cliente,dto,formulario,seguridad,config},resources/{templates,static}}
-└── monolito-referencia/         la versión anterior (un solo programa), solo para comparar
+└── monolito-referencia/         la versión anterior (un solo programa), solo para comparar: no es el punto de arranque
 ```
 
 Todo el código está comentado en español para quien lo lea por primera vez: cada clase explica su responsabilidad y

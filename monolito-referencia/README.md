@@ -1,5 +1,9 @@
 # Sistema de logística: inventario y cadena de suministro
 
+> **Versión anterior, solo como referencia.** Este programa único (Spring MVC + Thymeleaf + una base de datos) **no es
+> el punto de arranque** de la nueva versión. Para instalar y ejecutar el sistema vigente (un portal y cuatro
+> servicios) siga el [README de la raíz](../README.md). Lo que sigue describe cómo se ejecutaba esta versión.
+
 Aplicación web con Spring Boot, Thymeleaf, Spring Security y MariaDB. Sigue la estructura de la
 guía *Mi primer proyecto con Spring Boot* (partes 1, 2 y 3) y cumple el enunciado
 **9 – Logística, inventario y cadena de suministro**.
