@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Etiquetas de color para los estados de los documentos -->
+
+<!-- Entradas y salidas: REGISTRADA / ANULADA -->
+<span th:fragment="documento(valor)"
+      th:class="${valor == 'ANULADA'} ? 'etiqueta apagada' : 'etiqueta ok'"
+      th:text="${valor}">REGISTRADA</span>
+
+<!--
+  Despachos. valor: el código del estado (PENDIENTE, EN_RUTA, ENTREGADO, DEVUELTO, CANCELADO) que decide el color;
+  texto: cómo se escribe para la persona ("En ruta"), tal como lo manda despachos-service.
+-->
+<span th:fragment="despacho(valor, texto)"
+      th:class="${valor == 'ENTREGADO'} ? 'etiqueta ok con-punto'
+              : (${valor == 'EN_RUTA'} ? 'etiqueta info con-punto'
+              : (${valor == 'PENDIENTE'} ? 'etiqueta aviso con-punto'
+              : (${valor == 'DEVUELTO'} ? 'etiqueta mal con-punto' : 'etiqueta apagada con-punto')))"
+      th:text="${texto}">Pendiente</span>
+
+<!-- Movimientos del kardex: ENTRADA / SALIDA -->
+<span th:fragment="movimiento(valor)"
+      th:class="${valor == 'ENTRADA'} ? 'etiqueta ok' : 'etiqueta info'"
+      th:text="${valor}">ENTRADA</span>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Tablero', '', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Tablero</h1>
+      <p class="subtitulo">
+        Hola, <strong th:text="${nombreUsuario != null ? nombreUsuario : usuarioActual}">usuario</strong>.
+        <span th:if="${ultimoAcceso != null}">Su acceso anterior fue el
+          <span th:text="${#temporals.format(ultimoAcceso, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</span>.</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Usuario sin rol asignado -->
+  <div class="mensaje aviso" role="status" th:if="${permisos.sinRol}">
+    <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+    <p>Su cuenta todavía no tiene un rol asignado. Pida al administrador que le asigne uno
+      (Auxiliar de bodega, Coordinador logístico o Transportador) y vuelva a iniciar sesión.</p>
+  </div>
+
+  <!-- Cuentas bloqueadas por intentos fallidos (solo las ve el administrador) -->
+  <div class="mensaje aviso" role="status" th:if="${cuentasBloqueadas != null and cuentasBloqueadas > 0}">
+    <svg class="icono" aria-hidden="true"><use href="#i-candado"/></svg>
+    <p>
+      <b th:text="${cuentasBloqueadas == 1 ? '1 cuenta está bloqueada' : cuentasBloqueadas + ' cuentas están bloqueadas'}">1 cuenta está bloqueada</b>
+      por intentos fallidos de acceso. <a th:href="@{/usuarios/}">Revisar usuarios</a>
+    </p>
+  </div>
+
+  <!-- Despachos que quedaron a medias: el inventario no alcanzó a confirmar la acción -->
+  <div class="mensaje aviso" role="status" th:if="${despachosPorConfirmar != null and despachosPorConfirmar > 0}">
+    <svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg>
+    <p>
+      <b th:text="${despachosPorConfirmar == 1 ? '1 despacho está' : despachosPorConfirmar + ' despachos están'}">1 despacho está</b>
+      esperando la confirmación del inventario. Ábralo y repita la acción pendiente; no se duplicará nada.
+      <a th:href="@{/despachos/}">Ir a despachos</a>
+    </p>
+  </div>
+
+  <!-- Cifras clave: cada una viene de un módulo distinto; si uno no responde, solo su tarjeta se apaga -->
+  <div class="cuadricula k4" th:if="${!#lists.isEmpty(kpis)}">
+    <div class="tarjeta kpi" th:each="k : ${kpis}">
+      <div class="kpi-titulo">
+        <span th:text="${k.titulo}">Título</span>
+        <span class="kpi-icono" th:classappend="${k.color}"><svg class="icono" aria-hidden="true"><use th:href="${'#i-' + k.icono}"/></svg></span>
+      </div>
+      <div class="kpi-cifra num" th:if="${k.valor != null}">
+        <span th:attr="data-contar=${k.valor}">0</span><span th:if="${k.sufijo != null}" th:text="${k.sufijo}"></span>
+      </div>
+      <div class="kpi-cifra apagada" th:unless="${k.valor != null}">—</div>
+      <div class="kpi-pie">
+        <span class="delta" th:if="${k.delta != null}" th:classappend="${k.tipoDelta}" th:text="${k.delta}">+0%</span>
+        <span th:text="${k.pie}">detalle</span>
+        <a th:if="${k.enlace != null}" th:href="${k.enlace}" style="margin-left:auto">Ver</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Movimiento de inventario (gráfica) y productos por reponer -->
+  <div class="cuadricula dos-un-tercio" th:if="${grafico != null or graficoError != null}">
+    <div class="tarjeta" th:if="${grafico != null}">
+      <div class="tarjeta-cab">
+        <h2 th:text="${graficoTitulo}">Movimiento de inventario</h2>
+        <span class="nota" th:text="${graficoNota}"></span>
+      </div>
+      <div class="tarjeta-cuerpo">
+        <div class="grafico" th:attr="data-grafico=${grafico}"></div>
+      </div>
+    </div>
+    <div class="degradado" role="status" th:if="${graficoError != null}">
+      <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+      <p th:text="${graficoError}">La gráfica no está disponible.</p>
+    </div>
+
+    <div class="tarjeta" th:if="${reponer != null}">
+      <div class="tarjeta-cab">
+        <h2>Por reponer</h2>
+        <a th:href="@{/existencias/}">Ver inventario</a>
+      </div>
+      <ul class="lista-corta" th:if="${!#lists.isEmpty(reponer)}">
+        <li th:each="r : ${reponer}">
+          <div class="fila">
+            <span class="fuerte" th:text="${r.nombre}">Arroz 500 g</span>
+            <span class="suave num" th:text="${r.total + ' de ' + r.stockMinimo + ' mín.'}">12 de 50 mín.</span>
+          </div>
+          <div class="nivel bajo" role="img" th:attr="aria-label=${r.porcentajeDelMinimo() + ' % del mínimo'}">
+            <i th:style="${'width:' + r.porcentajeDelMinimo() + '%'}"></i>
+          </div>
+        </li>
+      </ul>
+      <p class="nota-pie" th:if="${totalPorReponer > #lists.size(reponer)}"
+         th:text="${'y ' + (totalPorReponer - #lists.size(reponer)) + ' más por reponer'}">y 2 más por reponer</p>
+      <div class="estado-ok" th:if="${#lists.isEmpty(reponer)}">
+        <span class="kpi-icono verde"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <p>Todo el inventario está sobre su mínimo. No hay nada urgente por comprar.</p>
+      </div>
+    </div>
+    <div class="degradado" role="status" th:if="${reponerError != null}">
+      <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+      <p th:text="${reponerError}">No disponible.</p>
+    </div>
+  </div>
+
+  <!-- Despachos que siguen abiertos (los del transportador, si ese es su rol) -->
+  <div class="cuadricula k1" th:if="${despachosActivos != null or despachosError != null}">
+    <div class="tarjeta" th:if="${despachosActivos != null}">
+      <div class="tarjeta-cab">
+        <h2 th:text="${permisos.soloTransportador ? 'Mis entregas activas' : 'Despachos activos'}">Despachos activos</h2>
+        <a th:href="@{/despachos/}" th:text="${permisos.soloTransportador ? 'Ver todas' : 'Ver todos'}">Ver todos</a>
+      </div>
+      <div class="tabla-interna">
+        <table>
+          <thead>
+            <tr>
+              <th>Despacho</th><th>Cliente</th><th>Bodega</th><th class="num">Total</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="d : ${despachosActivos}">
+              <td><a class="fuerte codigo" th:href="@{/despachos/{id}(id=${d.id})}" th:text="${d.numero}">DSP-00003</a></td>
+              <td th:text="${d.clienteNombre}">Supermercado La Bahía</td>
+              <td th:text="${d.bodegaNombre}">Bodega Puerto</td>
+              <td class="num fuerte" th:text="${'$ ' + #numbers.formatDecimal(d.total, 1, 'POINT', 0, 'COMMA')}">$ 1.200.000</td>
+              <td>
+                <span th:replace="~{fragments/estados :: despacho(${d.estado}, ${d.estadoEtiqueta})}"></span>
+                <span class="etiqueta aviso" th:if="${d.porConfirmar()}" title="Falta confirmar con el inventario: abra el despacho y repita la acción">Por confirmar</span>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(despachosActivos)}">
+              <td colspan="5" class="vacio">No hay despachos abiertos por ahora.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="degradado" role="status" th:if="${despachosError != null}">
+      <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+      <p th:text="${despachosError}">Los despachos no están disponibles.</p>
+    </div>
+  </div>
+
+  <!-- Accesos rápidos según el rol -->
+  <div class="tarjeta" th:if="${!#lists.isEmpty(accesos)}">
+    <div class="tarjeta-cab"><h2>Accesos rápidos</h2></div>
+    <div class="tarjeta-cuerpo">
+      <div class="accesos">
+        <a class="acceso-rapido" th:each="a : ${accesos}" th:href="${a.enlace}">
+          <span class="kpi-icono" th:classappend="${a.color}"><svg class="icono" aria-hidden="true"><use th:href="${'#i-' + a.icono}"/></svg></span>
+          <span><span th:text="${a.titulo}">Título</span><small th:text="${a.detalle}">detalle</small></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script th:if="${grafico != null}" th:src="@{/js/grafico.js}"></script>
+</main>
+</body>
+</html>

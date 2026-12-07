@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${'Despacho ' + d.numero}, 'Operación', ~{::main})}">
+<body>
+<main>
+  <!--
+    DETALLE DE UN DESPACHO. Los botones salen de dos cosas:
+      - permisos.*   lo que el rol del usuario puede hacer (seguridad/Permisos.java)
+      - d.puede*()   lo que el estado actual del despacho admite (dto/DespachoDto.java)
+    Son solo una guía visual: despachos-service vuelve a comprobar cada orden y, si algo no procede, lo explica.
+  -->
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${'Despacho ' + d.numero}">Despacho DSP-00001</h1>
+      <p class="subtitulo">
+        <span th:replace="~{fragments/estados :: despacho(${d.estado}, ${d.estadoEtiqueta})}"></span>
+        <span class="etiqueta aviso" th:if="${d.porConfirmar()}">Por confirmar</span>
+        · creado el <span th:text="${#temporals.format(d.fechaCreacion, 'dd/MM/yyyy HH:mm')}">07/12/2026 09:30</span>
+        por <b th:text="${d.usuario}">admin</b>
+      </p>
+    </div>
+    <div class="acciones" style="margin-top:0">
+      <a class="boton secundario" th:href="@{/despachos/}">
+        <svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>
+        <span th:text="${permisos.soloTransportador} ? 'Volver a mis despachos' : 'Volver a despachos'">Volver a despachos</span>
+      </a>
+
+      <!-- Dar salida: la mercancía sale de la bodega y el inventario baja -->
+      <form th:if="${permisos.despachar and d.puedeDarSalida() and !d.confirmaSalida()}" th:action="@{/despachos/{id}/despachar(id=${d.id})}" method="post">
+        <button class="boton" type="submit" data-confirmar-tono="primario" data-confirmar-boton="Dar salida"
+                th:attr="data-confirmar-titulo=${'¿Dar salida a ' + d.numero + '?'}"
+                data-confirmar="La mercancía saldrá de la bodega y el inventario bajará de inmediato. Después ya no se podrá cancelar el despacho: si no llega al cliente se registra como devolución.">
+          <svg class="icono" aria-hidden="true"><use href="#i-camion"/></svg>Dar salida
+        </button>
+      </form>
+
+      <!-- La salida quedó sin confirmar: la misma orden se repite sin riesgo de descontar dos veces -->
+      <form th:if="${permisos.despachar and d.confirmaSalida()}" th:action="@{/despachos/{id}/despachar(id=${d.id})}" method="post">
+        <button class="boton" type="submit" data-confirmar-tono="primario" data-confirmar-boton="Confirmar salida"
+                th:attr="data-confirmar-titulo=${'¿Confirmar la salida de ' + d.numero + '?'}"
+                data-confirmar="Se repetirá la orden de salida. Si el inventario ya había descontado la mercancía, no la descontará otra vez.">
+          <svg class="icono" aria-hidden="true"><use href="#i-camion"/></svg>Confirmar salida
+        </button>
+      </form>
+
+      <!-- Entrega: el cliente recibió la mercancía (la observación es opcional) -->
+      <form th:if="${permisos.entregar and d.puedeEntregar()}" th:action="@{/despachos/{id}/entregar(id=${d.id})}" method="post">
+        <input type="hidden" name="nota" data-motivo="Observación de la entrega (opcional)" data-motivo-opcional>
+        <button class="boton exito" type="submit" data-confirmar-tono="exito" data-confirmar-boton="Registrar entrega"
+                th:attr="data-confirmar-titulo=${'¿Entregó ' + d.numero + '?'}"
+                data-confirmar="Confirme que el cliente recibió la mercancía. El despacho quedará como entregado.">
+          <svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Registrar entrega
+        </button>
+      </form>
+
+      <!-- Devolución: la mercancía no se entregó y vuelve a la bodega (el motivo es obligatorio) -->
+      <form th:if="${permisos.entregar and d.puedeDevolver() and !d.confirmaDevolucion()}" th:action="@{/despachos/{id}/devolver(id=${d.id})}" method="post">
+        <input type="hidden" name="nota" data-motivo="Motivo de la devolución">
+        <button class="boton secundario" type="submit" data-confirmar-boton="Registrar devolución"
+                th:attr="data-confirmar-titulo=${'¿Registrar la devolución de ' + d.numero + '?'}"
+                data-confirmar="La mercancía volverá a la bodega y el inventario subirá. Cuéntenos por qué no se entregó.">
+          <svg class="icono" aria-hidden="true"><use href="#i-refrescar"/></svg>Registrar devolución
+        </button>
+      </form>
+
+      <!-- La devolución quedó sin confirmar: se repite la misma orden (el motivo se pide otra vez) -->
+      <form th:if="${permisos.entregar and d.confirmaDevolucion()}" th:action="@{/despachos/{id}/devolver(id=${d.id})}" method="post">
+        <input type="hidden" name="nota" data-motivo="Motivo de la devolución">
+        <button class="boton secundario" type="submit" data-confirmar-boton="Confirmar devolución"
+                th:attr="data-confirmar-titulo=${'¿Confirmar la devolución de ' + d.numero + '?'}"
+                data-confirmar="Se repetirá la orden de devolución. Si el inventario ya había recibido la mercancía, no la sumará otra vez.">
+          <svg class="icono" aria-hidden="true"><use href="#i-refrescar"/></svg>Confirmar devolución
+        </button>
+      </form>
+
+      <!-- Cancelar: solo antes de que salga de la bodega -->
+      <form th:if="${permisos.gestionDespachos and d.puedeCancelar()}" th:action="@{/despachos/{id}/cancelar(id=${d.id})}" method="post">
+        <input type="hidden" name="nota" data-motivo="Motivo de la cancelación (opcional)" data-motivo-opcional>
+        <button class="boton secundario" type="submit" data-confirmar-boton="Cancelar despacho"
+                th:attr="data-confirmar-titulo=${'¿Cancelar ' + d.numero + '?'}"
+                data-confirmar="El despacho quedará cancelado y no se moverá mercancía. Esta acción no se puede deshacer.">
+          <svg class="icono" aria-hidden="true"><use href="#i-bloquear"/></svg>Cancelar despacho
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <!-- La orden a inventario no alcanzó a confirmarse: el despacho solo admite repetir esa misma orden -->
+  <div class="mensaje aviso" role="status" th:if="${d.porConfirmar()}">
+    <svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg>
+    <p th:if="${d.confirmaSalida()}">
+      <b>Falta confirmar la salida con el inventario.</b>
+      No recibimos respuesta cuando se pidió descontar la mercancía. Pulse «Confirmar salida»: si el inventario ya la había descontado,
+      no se descontará otra vez.
+    </p>
+    <p th:if="${d.confirmaDevolucion()}">
+      <b>Falta confirmar la devolución con el inventario.</b>
+      No recibimos respuesta cuando se pidió devolver la mercancía a la bodega. Pulse «Confirmar devolución»: si el inventario ya la había
+      devuelto, no la devolverá otra vez.
+    </p>
+  </div>
+
+  <!-- Dónde va el despacho -->
+  <div class="tarjeta" style="margin-bottom:20px">
+    <div class="tarjeta-cab">
+      <h2>Seguimiento</h2>
+      <span class="nota" th:text="${d.entregado() ? 'Entregado el ' + #temporals.format(d.fechaEntrega, 'dd/MM/yyyy HH:mm')
+                                  : (d.enRuta() and d.fechaSalida != null ? 'Salió el ' + #temporals.format(d.fechaSalida, 'dd/MM/yyyy HH:mm') : '')}"></span>
+    </div>
+    <div class="tarjeta-cuerpo">
+      <ol class="pasos">
+        <li th:each="p, it : ${d.pasos()}" th:class="${p.clase}" th:attr="data-n=${it.count}" th:text="${p.etiqueta}">Pendiente</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="cuadricula dos-un-tercio">
+    <div class="columna-tarjetas">
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <h2>Productos del despacho</h2>
+          <span class="nota" th:text="${#lists.size(d.lineas) + (#lists.size(d.lineas) == 1 ? ' producto' : ' productos') + ' · ' + #numbers.formatInteger(d.unidades(), 1, 'POINT') + (d.unidades() == 1 ? ' unidad' : ' unidades')}">2 productos · 60 unidades</span>
+        </div>
+        <div class="tabla-interna">
+          <table>
+            <thead>
+              <tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio unitario</th><th class="num">Subtotal</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="l : ${d.lineas}">
+                <td>
+                  <div class="fuerte" th:text="${l.productoNombre}">Arroz 500 g</div>
+                  <div class="suave"><span class="codigo" th:text="${l.productoCodigo}">ARR-500</span></div>
+                </td>
+                <td class="num" th:text="${#numbers.formatInteger(l.cantidad, 1, 'POINT')}">40</td>
+                <td class="num" th:text="${'$ ' + #numbers.formatDecimal(l.precioUnitario, 1, 'POINT', 0, 'COMMA')}">$ 2.500</td>
+                <td class="num fuerte" th:text="${'$ ' + #numbers.formatDecimal(l.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 100.000</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr><td colspan="3" class="num">Subtotal</td><td class="num" th:text="${'$ ' + #numbers.formatDecimal(d.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 0</td></tr>
+              <tr><td colspan="3" class="num" th:text="${'IVA (' + #numbers.formatInteger(tasaIva * 100, 1, 'POINT') + ' %)'}">IVA (19 %)</td><td class="num" th:text="${'$ ' + #numbers.formatDecimal(d.iva, 1, 'POINT', 0, 'COMMA')}">$ 0</td></tr>
+              <tr><td colspan="3" class="num">Total</td><td class="num" th:text="${'$ ' + #numbers.formatDecimal(d.total, 1, 'POINT', 0, 'COMMA')}">$ 0</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2>Historial</h2></div>
+        <div class="tarjeta-cuerpo">
+          <ul class="linea-tiempo">
+            <li th:each="s : ${d.historial()}">
+              <b th:text="${s.estadoEtiqueta}">En ruta</b>
+              <span th:if="${s.detalle != null and !#strings.isEmpty(s.detalle)}" th:text="${'· ' + s.detalle}">· Salió de Bodega Puerto</span>
+              <div class="cuando" th:text="${#temporals.format(s.fecha, 'dd/MM/yyyy HH:mm') + ' · ' + s.usuario}">07/12/2026 10:42 · laura</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="columna-tarjetas">
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><h2>Datos del despacho</h2></div>
+        <dl class="ficha">
+          <div><dt>Cliente</dt><dd th:text="${d.clienteNombre}">Supermercado La Bahía</dd></div>
+          <div><dt>Dirección de entrega</dt><dd th:text="${d.direccionEntrega}">Calle 5 #4-12, Buenaventura</dd></div>
+          <div><dt>Bodega de origen</dt><dd th:text="${d.bodegaNombre}">Bodega Puerto</dd></div>
+          <div>
+            <dt>Transportador</dt>
+            <dd>
+              <span th:text="${d.transportadorNombre}">Tomás Transportador</span>
+              <span class="suave" th:if="${d.vehiculo != null and !#strings.isEmpty(d.vehiculo)}" th:text="${'· ' + d.vehiculo}">· SXA-482</span>
+            </dd>
+          </div>
+          <div th:if="${d.numeroGuia != null and !#strings.isEmpty(d.numeroGuia)}"><dt>Número de guía</dt><dd th:text="${d.numeroGuia}">GUI-123</dd></div>
+          <div><dt>Fecha</dt><dd th:text="${#temporals.format(d.fecha, 'dd/MM/yyyy')}">07/12/2026</dd></div>
+          <div th:if="${d.fechaSalida != null}"><dt>Salió de la bodega</dt><dd th:text="${#temporals.format(d.fechaSalida, 'dd/MM/yyyy HH:mm')}">07/12/2026 10:42</dd></div>
+          <div th:if="${d.fechaEntrega != null}"><dt>Entregado</dt><dd th:text="${#temporals.format(d.fechaEntrega, 'dd/MM/yyyy HH:mm')}">07/12/2026 15:10</dd></div>
+          <div th:if="${d.motivoDevolucion != null and !#strings.isEmpty(d.motivoDevolucion)}"><dt>Motivo de la devolución</dt><dd th:text="${d.motivoDevolucion}">No había quién recibiera</dd></div>
+          <div th:if="${d.observacion != null and !#strings.isEmpty(d.observacion)}"><dt>Observación</dt><dd th:text="${d.observacion}">Sin novedad</dd></div>
+        </dl>
+      </div>
+
+      <!-- Cambiar de transportador o de vehículo: solo quien gestiona despachos y solo antes de que salga -->
+      <div class="tarjeta" th:if="${permisos.gestionDespachos and d.puedeReasignar()}">
+        <div class="tarjeta-cab"><h2>Cambiar transportador</h2></div>
+        <div class="tarjeta-cuerpo">
+          <div class="degradado" role="status" th:if="${transportadoresError != null}">
+            <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+            <p th:text="${transportadoresError}">No disponible.</p>
+          </div>
+          <form th:if="${transportadores != null}" th:action="@{/despachos/{id}/asignar(id=${d.id})}" method="post">
+            <div class="campo">
+              <label for="transportadorId">Transportador</label>
+              <select id="transportadorId" name="transportadorId" required>
+                <option th:each="t : ${transportadores}" th:value="${t.id}" th:text="${t.nombreCompleto}"
+                        th:selected="${t.id == d.transportadorId}">Tomás Transportador</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="vehiculo">Vehículo</label>
+              <input type="text" id="vehiculo" name="vehiculo" maxlength="20" th:value="${d.vehiculo}" placeholder="Placa o identificación">
+            </div>
+            <div class="acciones">
+              <button class="boton secundario" type="submit">Guardar cambios</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

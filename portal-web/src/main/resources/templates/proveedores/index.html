@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Proveedores', 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Proveedores</h1>
+      <p class="subtitulo">Las empresas y personas a quienes se les compra la mercancía.</p>
+    </div>
+    <a class="boton" th:if="${permisos.editarCatalogos}" th:href="@{/proveedores/crear}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Nuevo proveedor
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Buscar por nombre, documento o ciudad" data-filtrar="tablaProveedores" aria-label="Buscar proveedores">
+      </div>
+      <form class="filtros" th:action="@{/proveedores/}" method="get">
+        <label class="opcion">
+          <input type="checkbox" name="inactivos" value="true" data-autoenviar th:checked="${verInactivos}">
+          <span>Ver inactivos</span>
+        </label>
+      </form>
+      <span class="contador"><span th:text="${#lists.size(proveedores)}">2</span> proveedores</span>
+    </div>
+
+    <table id="tablaProveedores">
+      <thead><tr><th>Proveedor</th><th>Contacto</th><th>Ciudad</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${proveedores}" data-fila th:classappend="${!p.activo} ? 'fila-inactiva'">
+          <td>
+            <div class="fuerte" th:text="${p.razonSocial}">Distribuidora del Pacífico S.A.S.</div>
+            <div class="suave"><span th:text="${p.tipoDocumento}">NIT</span> <span class="codigo" th:text="${p.numeroDocumento}">900100200-1</span></div>
+          </td>
+          <td>
+            <div th:text="${p.contacto != null and !#strings.isEmpty(p.contacto)} ? ${p.contacto} : '—'">Contacto</div>
+            <div class="suave" th:if="${p.telefono != null or p.correo != null}">
+              <span th:text="${p.telefono}">6022411111</span><span th:if="${p.telefono != null and p.correo != null}"> · </span><span th:text="${p.correo}">correo</span>
+            </div>
+          </td>
+          <td th:text="${p.ciudad != null and !#strings.isEmpty(p.ciudad)} ? ${p.ciudad} : '—'">Buenaventura</td>
+          <td><span th:replace="~{fragments/componentes :: estado(${p.activo})}">Activo</span></td>
+          <td class="acciones-fila" th:if="${permisos.editarCatalogos}">
+            <a class="boton-icono" th:href="@{/proveedores/editar/{id}(id=${p.id})}" title="Editar" aria-label="Editar">
+              <svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg>
+            </a>
+            <th:block th:replace="~{fragments/componentes :: botonEstado(@{/proveedores/estado/{id}(id=${p.id})}, ${p.activo}, '¿Desactivar el proveedor?', 'El proveedor dejará de ofrecerse al registrar entradas. Su historial se conserva.')}"></th:block>
+          </td>
+          <td th:unless="${permisos.editarCatalogos}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(proveedores)}"><td colspan="5" class="vacio">No hay proveedores para mostrar.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

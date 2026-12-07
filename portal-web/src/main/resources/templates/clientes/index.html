@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Clientes', 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Clientes</h1>
+      <p class="subtitulo">A quienes se les despacha la mercancía.</p>
+    </div>
+    <a class="boton" th:if="${permisos.editarCatalogos}" th:href="@{/clientes/crear}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Nuevo cliente
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Buscar por nombre, documento o ciudad" data-filtrar="tablaClientes" aria-label="Buscar clientes">
+      </div>
+      <form class="filtros" th:action="@{/clientes/}" method="get">
+        <label class="opcion">
+          <input type="checkbox" name="inactivos" value="true" data-autoenviar th:checked="${verInactivos}">
+          <span>Ver inactivos</span>
+        </label>
+      </form>
+      <span class="contador"><span th:text="${#lists.size(clientes)}">2</span> clientes</span>
+    </div>
+
+    <table id="tablaClientes">
+      <thead><tr><th>Cliente</th><th>Contacto</th><th>Ciudad y dirección</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="c : ${clientes}" data-fila th:classappend="${!c.activo} ? 'fila-inactiva'">
+          <td>
+            <div class="fuerte" th:text="${c.nombres}">Supermercado La Bahía</div>
+            <div class="suave"><span th:text="${c.tipoDocumento}">NIT</span> <span class="codigo" th:text="${c.numeroDocumento}">901500600-2</span></div>
+          </td>
+          <td>
+            <div th:text="${c.telefono != null and !#strings.isEmpty(c.telefono)} ? ${c.telefono} : '—'">Teléfono</div>
+            <div class="suave" th:if="${c.correo != null}" th:text="${c.correo}">correo</div>
+          </td>
+          <td>
+            <div th:text="${c.ciudad != null and !#strings.isEmpty(c.ciudad)} ? ${c.ciudad} : '—'">Buenaventura</div>
+            <div class="suave" th:if="${c.direccion != null}" th:text="${c.direccion}">Dirección</div>
+          </td>
+          <td><span th:replace="~{fragments/componentes :: estado(${c.activo})}">Activo</span></td>
+          <td class="acciones-fila" th:if="${permisos.editarCatalogos}">
+            <a class="boton-icono" th:href="@{/clientes/editar/{id}(id=${c.id})}" title="Editar" aria-label="Editar">
+              <svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg>
+            </a>
+            <th:block th:replace="~{fragments/componentes :: botonEstado(@{/clientes/estado/{id}(id=${c.id})}, ${c.activo}, '¿Desactivar el cliente?', 'El cliente dejará de ofrecerse al crear despachos. Su historial se conserva.')}"></th:block>
+          </td>
+          <td th:unless="${permisos.editarCatalogos}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(clientes)}"><td colspan="5" class="vacio">No hay clientes para mostrar.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

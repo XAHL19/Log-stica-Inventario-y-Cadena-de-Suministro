@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Panel de marca de las pantallas de acceso (inicio de sesión y registro) -->
+<aside class="acceso-marca" th:fragment="marca">
+  <div class="marca-logo">
+    <svg th:replace="~{fragments/base :: logo}"></svg>
+    Logística
+  </div>
+
+  <div class="marca-texto">
+    <h2>Del proveedor al cliente, cada paso a la vista.</h2>
+    <p>Inventario y cadena de suministro: compras, bodegas, transferencias y despachos en un solo lugar.</p>
+
+    <!-- Ruta Proveedor → Bodega → Cliente: dos cajas viajan por el camino todo el tiempo -->
+    <svg class="marca-ruta" viewBox="0 0 540 176" role="img" aria-label="Ruta: proveedor, bodega, cliente">
+      <path id="rutaMarca" class="camino" d="M60 116 C 140 116 180 54 270 54 C 360 54 400 116 480 116"/>
+      <circle class="nodo" cx="60" cy="116" r="15"/>
+      <circle class="nodo" cx="270" cy="54" r="15"/>
+      <circle class="nodo" cx="480" cy="116" r="15"/>
+      <rect class="caja" x="-8" y="-8" width="16" height="16" rx="4">
+        <animateMotion dur="6s" repeatCount="indefinite" rotate="0"><mpath href="#rutaMarca"/></animateMotion>
+      </rect>
+      <rect class="caja" x="-8" y="-8" width="16" height="16" rx="4">
+        <animateMotion dur="6s" begin="-3s" repeatCount="indefinite" rotate="0"><mpath href="#rutaMarca"/></animateMotion>
+      </rect>
+      <text x="60" y="152">Proveedor</text>
+      <text x="270" y="28">Bodega</text>
+      <text x="480" y="152">Cliente</text>
+    </svg>
+
+    <ul class="marca-puntos">
+      <li>Existencias por bodega con alerta de stock mínimo</li>
+      <li>Despachos con seguimiento de cada estado</li>
+      <li>Acceso según el rol de cada persona</li>
+    </ul>
+  </div>
+
+  <div class="marca-pie">© 2026 Logística · Inventario y cadena de suministro</div>
+</aside>
+</body>
+</html>

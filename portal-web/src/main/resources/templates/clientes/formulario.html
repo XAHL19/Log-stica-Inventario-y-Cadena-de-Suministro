@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${actual != null ? 'Editar cliente' : 'Nuevo cliente'}, 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${actual != null} ? ${actual.nombres} : 'Nuevo cliente'">Nuevo cliente</h1>
+      <p class="subtitulo" th:if="${actual != null}">
+        <span th:text="${actual.tipoDocumento}">NIT</span> <span class="codigo" th:text="${actual.numeroDocumento}">901500600-2</span> ·
+        <span th:replace="~{fragments/componentes :: estado(${actual.activo})}">Activo</span>
+      </p>
+      <p class="subtitulo" th:unless="${actual != null}">Datos de la empresa o persona a la que se le despacha.</p>
+    </div>
+    <a class="boton secundario" th:href="@{/clientes/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a clientes</a>
+  </div>
+
+  <form class="formulario ancho" th:object="${cliente}" th:action="${actual != null} ? @{/clientes/editar/{id}(id=${actual.id})} : @{/clientes/crear}"
+        method="post" novalidate>
+    <th:block th:replace="~{fragments/componentes :: erroresGenerales}"></th:block>
+
+    <div class="campo">
+      <label for="tipoDocumento">Tipo de documento</label>
+      <select id="tipoDocumento" th:field="*{tipoDocumento}" th:classappend="${#fields.hasErrors('tipoDocumento')} ? 'invalido'">
+        <option th:each="t : ${tiposDocumento}" th:value="${t}" th:text="${t}">NIT</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('tipoDocumento')}" th:errors="*{tipoDocumento}">Error</span>
+    </div>
+    <div th:replace="~{fragments/componentes :: texto('numeroDocumento', 'Número de documento', 'text', 'No puede repetirse entre clientes.')}"></div>
+    <div class="ancho-completo" th:replace="~{fragments/componentes :: texto('nombres', 'Nombre o razón social', 'text', null)}"></div>
+    <div th:replace="~{fragments/componentes :: texto('telefono', 'Teléfono', 'tel', null)}"></div>
+    <div th:replace="~{fragments/componentes :: texto('correo', 'Correo electrónico', 'email', null)}"></div>
+    <div th:replace="~{fragments/componentes :: texto('ciudad', 'Ciudad', 'text', null)}"></div>
+    <div th:replace="~{fragments/componentes :: texto('direccion', 'Dirección de entrega', 'text', 'Allí se llevarán los despachos.')}"></div>
+
+    <div class="acciones">
+      <button class="boton" type="submit" th:text="${actual != null} ? 'Guardar cambios' : 'Crear cliente'">Guardar</button>
+      <a class="boton secundario" th:href="@{/clientes/}">Cancelar</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

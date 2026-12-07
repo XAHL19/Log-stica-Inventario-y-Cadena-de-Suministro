@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${actual != null ? 'Editar categoría' : 'Nueva categoría'}, 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${actual != null} ? ${actual.nombre} : 'Nueva categoría'">Nueva categoría</h1>
+      <p class="subtitulo" th:if="${actual != null}">
+        <span th:text="${actual.productos + (actual.productos == 1 ? ' producto' : ' productos')}">2 productos</span> ·
+        <span th:replace="~{fragments/componentes :: estado(${actual.activo})}">Activo</span>
+      </p>
+      <p class="subtitulo" th:unless="${actual != null}">Una categoría agrupa productos parecidos: alimentos, aseo, papelería…</p>
+    </div>
+    <a class="boton secundario" th:href="@{/categorias/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a categorías</a>
+  </div>
+
+  <form class="formulario angosto" th:object="${categoria}" th:action="${actual != null} ? @{/categorias/editar/{id}(id=${actual.id})} : @{/categorias/crear}"
+        method="post" novalidate>
+    <th:block th:replace="~{fragments/componentes :: erroresGenerales}"></th:block>
+    <div class="ancho-completo" th:replace="~{fragments/componentes :: texto('nombre', 'Nombre', 'text', 'No puede repetirse, sin importar mayúsculas.')}"></div>
+    <div th:replace="~{fragments/componentes :: area('descripcion', 'Descripción (opcional)')}"></div>
+    <div class="acciones">
+      <button class="boton" type="submit" th:text="${actual != null} ? 'Guardar cambios' : 'Crear categoría'">Guardar</button>
+      <a class="boton secundario" th:href="@{/categorias/}">Cancelar</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Productos', 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Productos</h1>
+      <p class="subtitulo">Los artículos que se almacenan, se compran y se despachan, con sus precios y niveles de stock.</p>
+    </div>
+    <a class="boton" th:if="${permisos.editarCatalogos}" th:href="@{/productos/crear}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Nuevo producto
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Buscar por nombre o código" data-filtrar="tablaProductos" aria-label="Buscar productos">
+      </div>
+      <form class="filtros" th:action="@{/productos/}" method="get">
+        <select name="categoria" data-autoenviar aria-label="Filtrar por categoría">
+          <option value="">Todas las categorías</option>
+          <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                  th:selected="${c.id == categoriaSeleccionada}">Alimentos</option>
+        </select>
+        <label class="opcion">
+          <input type="checkbox" name="inactivos" value="true" data-autoenviar th:checked="${verInactivos}">
+          <span>Ver inactivos</span>
+        </label>
+      </form>
+      <span class="contador"><span th:text="${#lists.size(productos)}">4</span> productos</span>
+    </div>
+
+    <table id="tablaProductos">
+      <thead>
+        <tr>
+          <th>Producto</th><th>Categoría</th><th class="num">Precio de compra</th><th class="num">Precio de venta</th>
+          <th class="num">Margen</th><th class="num">Stock mín. – máx.</th><th>Estado</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${productos}" data-fila th:classappend="${!p.activo} ? 'fila-inactiva'">
+          <td>
+            <div class="fuerte" th:text="${p.nombre}">Arroz 500 g</div>
+            <div class="suave"><span class="codigo" th:text="${p.codigo}">ARR-500</span> · <span th:text="${p.unidadMedida}">UND</span></div>
+          </td>
+          <td><span class="etiqueta primaria" th:text="${p.categoriaNombre}">Alimentos</span></td>
+          <td class="num" th:text="${'$ ' + #numbers.formatDecimal(p.precioCompra, 1, 'POINT', 0, 'COMMA')}">$ 1.800</td>
+          <td class="num fuerte" th:text="${'$ ' + #numbers.formatDecimal(p.precioVenta, 1, 'POINT', 0, 'COMMA')}">$ 2.500</td>
+          <td class="num" th:text="${p.margen() != null} ? ${p.margen() + ' %'} : '—'">39 %</td>
+          <td class="num suave" th:text="${p.stockMinimo + ' – ' + p.stockMaximo}">50 – 500</td>
+          <td><span th:replace="~{fragments/componentes :: estado(${p.activo})}">Activo</span></td>
+          <td class="acciones-fila" th:if="${permisos.editarCatalogos}">
+            <a class="boton-icono" th:href="@{/productos/editar/{id}(id=${p.id})}" title="Editar" aria-label="Editar">
+              <svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg>
+            </a>
+            <th:block th:replace="~{fragments/componentes :: botonEstado(@{/productos/estado/{id}(id=${p.id})}, ${p.activo}, '¿Desactivar el producto?', 'El producto dejará de ofrecerse en entradas, salidas y despachos. Su historial se conserva y puede reactivarse cuando quiera.')}"></th:block>
+          </td>
+          <td th:unless="${permisos.editarCatalogos}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(productos)}">
+          <td colspan="8" class="vacio">No hay productos para mostrar con estos filtros.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

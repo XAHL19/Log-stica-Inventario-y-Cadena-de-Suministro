@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${actual != null ? 'Editar bodega' : 'Nueva bodega'}, 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${actual != null} ? ${actual.nombre} : 'Nueva bodega'">Nueva bodega</h1>
+      <p class="subtitulo" th:if="${actual != null}">
+        <span class="codigo" th:text="${actual.codigo}">BOD-BUN</span> ·
+        <span th:replace="~{fragments/componentes :: estado(${actual.activo})}">Activo</span> ·
+        <span th:text="${#numbers.formatInteger(actual.unidades, 1, 'POINT') + ' unidades guardadas'}">411 unidades guardadas</span>
+      </p>
+      <p class="subtitulo" th:unless="${actual != null}">Un lugar nuevo donde guardar mercancía.</p>
+    </div>
+    <a class="boton secundario" th:href="@{/bodegas/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a bodegas</a>
+  </div>
+
+  <div class="cuadricula dos-un-tercio">
+    <form class="formulario ancho" th:object="${bodega}" th:action="${actual != null} ? @{/bodegas/editar/{id}(id=${actual.id})} : @{/bodegas/crear}"
+          method="post" novalidate>
+      <th:block th:replace="~{fragments/componentes :: erroresGenerales}"></th:block>
+
+      <div th:replace="~{fragments/componentes :: texto('codigo', 'Código', 'text', 'Se guarda en mayúsculas. No puede repetirse.')}"></div>
+      <div th:replace="~{fragments/componentes :: texto('nombre', 'Nombre', 'text', null)}"></div>
+      <div th:replace="~{fragments/componentes :: texto('ciudad', 'Ciudad', 'text', null)}"></div>
+      <div th:replace="~{fragments/componentes :: texto('responsable', 'Responsable', 'text', 'Quien responde por lo que se guarda aquí (opcional).')}"></div>
+      <div th:replace="~{fragments/componentes :: texto('direccion', 'Dirección', 'text', null)}"></div>
+      <div th:replace="~{fragments/componentes :: texto('telefono', 'Teléfono', 'tel', null)}"></div>
+
+      <div class="acciones">
+        <button class="boton" type="submit" th:text="${actual != null} ? 'Guardar cambios' : 'Crear bodega'">Guardar</button>
+        <a class="boton secundario" th:href="@{/bodegas/}">Cancelar</a>
+      </div>
+    </form>
+
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Antes de guardar</h2></div>
+      <div class="tarjeta-cuerpo">
+        <p><b>Una bodega no se elimina.</b><br>Si deja de usarse se desactiva, pero solo cuando ya no guarda mercancía: primero hay que trasladarla o sacarla.</p>
+        <p><b>Inventario propio.</b><br>Cada bodega lleva su propio stock; lo que entra y sale queda en el kardex con su nombre.</p>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

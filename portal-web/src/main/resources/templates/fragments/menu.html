@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Módulos de la barra lateral. Solo se muestran los que el rol del usuario puede usar
+  (las mismas reglas de SeguridadPortalConfig; la API de cada servicio las vuelve a comprobar).
+  La página actual se marca con aria-current="page" desde js/app.js.
+-->
+<nav class="lateral-nav" th:fragment="modulos" aria-label="Módulos del sistema">
+  <a th:href="@{/principal}"><svg class="icono" aria-hidden="true"><use href="#i-tablero"/></svg>Tablero</a>
+
+  <th:block th:if="${permisos.bodega}">
+    <span class="grupo">Catálogos</span>
+    <a th:href="@{/productos/}"><svg class="icono" aria-hidden="true"><use href="#i-caja"/></svg>Productos</a>
+    <a th:href="@{/categorias/}"><svg class="icono" aria-hidden="true"><use href="#i-etiqueta"/></svg>Categorías</a>
+    <a th:href="@{/proveedores/}"><svg class="icono" aria-hidden="true"><use href="#i-camion"/></svg>Proveedores</a>
+    <a th:href="@{/clientes/}"><svg class="icono" aria-hidden="true"><use href="#i-usuarios"/></svg>Clientes</a>
+    <a th:href="@{/bodegas/}"><svg class="icono" aria-hidden="true"><use href="#i-bodega"/></svg>Bodegas</a>
+
+    <span class="grupo">Operación</span>
+    <a th:href="@{/entradas/}"><svg class="icono" aria-hidden="true"><use href="#i-entrada"/></svg>Entradas</a>
+    <a th:href="@{/salidas/}"><svg class="icono" aria-hidden="true"><use href="#i-salida"/></svg>Salidas</a>
+    <a th:href="@{/transferencias/}"><svg class="icono" aria-hidden="true"><use href="#i-transferencia"/></svg>Transferencias</a>
+  </th:block>
+
+  <th:block th:if="${permisos.verDespachos}">
+    <span class="grupo" th:unless="${permisos.bodega}">Operación</span>
+    <a th:href="@{/despachos/}">
+      <svg class="icono" aria-hidden="true"><use href="#i-camion"/></svg>
+      <span th:text="${permisos.soloTransportador} ? 'Mis despachos' : 'Despachos'">Despachos</span>
+    </a>
+  </th:block>
+
+  <th:block th:if="${permisos.bodega}">
+    <span class="grupo">Control</span>
+    <a th:href="@{/existencias}"><svg class="icono" aria-hidden="true"><use href="#i-capas"/></svg>Inventario</a>
+    <a th:href="@{/movimientos}"><svg class="icono" aria-hidden="true"><use href="#i-lista"/></svg>Kardex</a>
+    <a th:href="@{/reportes/}"><svg class="icono" aria-hidden="true"><use href="#i-reporte"/></svg>Reportes</a>
+  </th:block>
+
+  <th:block th:if="${permisos.admin}">
+    <span class="grupo">Administración</span>
+    <a th:href="@{/usuarios/}"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Usuarios y roles</a>
+  </th:block>
+</nav>
+</body>
+</html>

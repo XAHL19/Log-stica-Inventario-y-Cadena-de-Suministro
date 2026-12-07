@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${actual != null ? 'Editar producto' : 'Nuevo producto'}, 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${actual != null} ? ${actual.nombre} : 'Nuevo producto'">Nuevo producto</h1>
+      <p class="subtitulo" th:if="${actual != null}">
+        <span class="codigo" th:text="${actual.codigo}">ARR-500</span> ·
+        <span th:replace="~{fragments/componentes :: estado(${actual.activo})}">Activo</span>
+      </p>
+      <p class="subtitulo" th:unless="${actual != null}">Complete los datos del artículo. Podrá modificarlos después.</p>
+    </div>
+    <a class="boton secundario" th:href="@{/productos/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a productos</a>
+  </div>
+
+  <div class="cuadricula dos-un-tercio">
+    <form class="formulario ancho" th:object="${producto}" th:action="${actual != null} ? @{/productos/editar/{id}(id=${actual.id})} : @{/productos/crear}"
+          method="post" novalidate>
+      <th:block th:replace="~{fragments/componentes :: erroresGenerales}"></th:block>
+
+      <div th:replace="~{fragments/componentes :: texto('codigo', 'Código (SKU)', 'text', 'Se guarda en mayúsculas. No puede repetirse.')}"></div>
+      <div th:replace="~{fragments/componentes :: texto('nombre', 'Nombre', 'text', null)}"></div>
+      <div th:replace="~{fragments/componentes :: area('descripcion', 'Descripción (opcional)')}"></div>
+
+      <div class="campo">
+        <label for="categoriaId">Categoría</label>
+        <select id="categoriaId" th:field="*{categoriaId}" th:classappend="${#fields.hasErrors('categoriaId')} ? 'invalido'">
+          <option value="">Seleccione una categoría…</option>
+          <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Alimentos</option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('categoriaId')}" th:errors="*{categoriaId}">Error</span>
+      </div>
+      <div class="campo">
+        <label for="unidadMedida">Unidad de medida</label>
+        <input type="text" id="unidadMedida" list="listaUnidades" th:field="*{unidadMedida}"
+               th:classappend="${#fields.hasErrors('unidadMedida')} ? 'invalido'" autocomplete="off">
+        <datalist id="listaUnidades"><option th:each="u : ${unidades}" th:value="${u}"></option></datalist>
+        <span class="ayuda">UND, KG, LT, PAQ… o la que use su operación.</span>
+        <span class="error" th:if="${#fields.hasErrors('unidadMedida')}" th:errors="*{unidadMedida}">Error</span>
+      </div>
+
+      <div th:replace="~{fragments/componentes :: numero('precioCompra', 'Precio de compra ($)', '0.01', 'Lo que cuesta cada unidad.')}"></div>
+      <div th:replace="~{fragments/componentes :: numero('precioVenta', 'Precio de venta ($)', '0.01', 'Lo que se cobra al cliente por unidad.')}"></div>
+      <div th:replace="~{fragments/componentes :: numero('stockMinimo', 'Stock mínimo', '1', 'Por debajo de este nivel se avisa que hay que reponer.')}"></div>
+      <div th:replace="~{fragments/componentes :: numero('stockMaximo', 'Stock máximo', '1', 'Nivel que no conviene superar al comprar.')}"></div>
+
+      <div class="acciones">
+        <button class="boton" type="submit" th:text="${actual != null} ? 'Guardar cambios' : 'Crear producto'">Guardar</button>
+        <a class="boton secundario" th:href="@{/productos/}">Cancelar</a>
+      </div>
+    </form>
+
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Antes de guardar</h2></div>
+      <div class="tarjeta-cuerpo">
+        <p><b>Un producto no se elimina.</b><br>Si deja de usarse, se desactiva: desaparece de las listas de trabajo, pero su historial de movimientos se conserva.</p>
+        <p><b>Stock mínimo y máximo.</b><br>Son los niveles que usa el sistema para avisar cuándo reponer y cuándo no comprar de más.</p>
+        <p><b>Precios.</b><br>El margen se calcula solo a partir de los dos precios.</p>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

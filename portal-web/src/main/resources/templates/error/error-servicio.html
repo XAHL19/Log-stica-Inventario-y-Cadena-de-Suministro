@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('No se pudo completar', '', ~{::main})}">
+<body>
+<main>
+  <div class="tarjeta pagina-error">
+    <div class="codigo-error rojo">502</div>
+    <h1>No se pudo completar la operación</h1>
+    <p th:text="${mensaje}">Ocurrió un error.</p>
+    <div class="acciones">
+      <a class="boton secundario" href="javascript:history.back()">Volver</a>
+      <a class="boton" th:href="@{/principal}">Ir al tablero</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

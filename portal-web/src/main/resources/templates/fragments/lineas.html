@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  EDITOR DE PRODUCTOS de un documento (entrada, salida, transferencia o despacho): una tabla donde cada fila es un
+  producto con su cantidad (y, según el documento, el valor de cada unidad). Se incluye dentro de un
+  <form th:object="${...}"> cuyo objeto tiene la lista "lineas":
+
+      <div th:replace="~{fragments/lineas :: editor('costo', false)}"></div>
+
+  Parámetros:  valor          qué valor por unidad se pide en cada fila:
+                                'costo'   en las entradas: costo unitario (se propone el precio de compra del producto)
+                                'precio'  en los despachos: precio unitario (se propone el precio de venta del producto)
+                                null      en salidas y transferencias: solo cantidad
+                              Con valor, la tabla agrega el subtotal de cada fila y una vista previa de IVA y total.
+               verDisponible  true en salidas, transferencias y despachos: muestra cuántas unidades hay en la bodega
+                              elegida (el selector de esa bodega lleva el atributo data-bodega-stock)
+  Necesita en el modelo: "productos" (los activos del catálogo), "tasaIva" si hay valor y, si verDisponible,
+  "stockJson" (ver StockJson).
+
+  Las filas se agregan y se quitan en el navegador (js/lineas.js), que renumera los campos lineas[0], lineas[1]...
+  para que Spring los reciba como una lista. Los totales y el "disponible" son solo una ayuda visual:
+  el servidor vuelve a validar y a calcular todo.
+-->
+<div class="campo ancho-completo editor-lineas" th:fragment="editor(valor, verDisponible)" data-editor-lineas
+     th:with="conValor=${valor != null},
+              campoValor=${valor == 'precio' ? 'precioUnitario' : 'costoUnitario'},
+              rotuloValor=${valor == 'precio' ? 'Precio unitario' : 'Costo unitario'}"
+     th:attr="data-con-valor=${conValor}, data-tasa-iva=${tasaIva}, data-stock=${stockJson}">
+  <label>Productos</label>
+  <div class="tabla-contenedor">
+    <table class="detalle">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th class="num">Cantidad</th>
+          <th class="num" th:if="${conValor}" th:text="${rotuloValor}">Costo unitario</th>
+          <th class="num" th:if="${verDisponible}">Disponible</th>
+          <th class="num" th:if="${conValor}">Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody data-lineas-cuerpo>
+        <tr class="fila" data-linea th:each="fila, it : *{lineas}">
+          <td>
+            <select th:field="*{lineas[__${it.index}__].productoId}" data-producto aria-label="Producto"
+                    th:classappend="${#fields.hasErrors('lineas[__${it.index}__].productoId')} ? 'invalido'">
+              <option value="">Seleccione un producto…</option>
+              <option th:each="p : ${productos}" th:value="${p.id}"
+                      th:attr="data-valor-sugerido=${valor == 'precio' ? p.precioVenta : p.precioCompra}"
+                      th:text="${p.codigo + ' · ' + p.nombre}">ARR-500 · Arroz 500 g</option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('lineas[__${it.index}__].productoId')}"
+                  th:errors="*{lineas[__${it.index}__].productoId}">Error</span>
+          </td>
+          <td class="col-cantidad">
+            <input type="number" min="1" step="1" inputmode="numeric" placeholder="0" data-cantidad aria-label="Cantidad"
+                   th:field="*{lineas[__${it.index}__].cantidad}"
+                   th:classappend="${#fields.hasErrors('lineas[__${it.index}__].cantidad')} ? 'invalido'">
+            <span class="error" th:if="${#fields.hasErrors('lineas[__${it.index}__].cantidad')}"
+                  th:errors="*{lineas[__${it.index}__].cantidad}">Error</span>
+          </td>
+          <td class="col-valor" th:if="${conValor}">
+            <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" data-valor-unitario th:attr="aria-label=${rotuloValor}"
+                   th:field="*{lineas[__${it.index}__].__${campoValor}__}"
+                   th:classappend="${#fields.hasErrors('lineas[__${it.index}__].__${campoValor}__')} ? 'invalido'">
+            <span class="error" th:if="${#fields.hasErrors('lineas[__${it.index}__].__${campoValor}__')}"
+                  th:errors="*{lineas[__${it.index}__].__${campoValor}__}">Error</span>
+          </td>
+          <td class="col-disponible num" th:if="${verDisponible}"><span data-disponible>—</span></td>
+          <td class="col-valor num" th:if="${conValor}"><span data-subtotal>—</span></td>
+          <td class="acciones-fila">
+            <button class="boton-icono peligro" type="button" data-quitar-linea title="Quitar este producto" aria-label="Quitar este producto">
+              <svg class="icono" aria-hidden="true"><use href="#i-cerrar"/></svg>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pie-editor">
+      <div>
+        <button class="boton secundario pequeno" type="button" data-agregar-linea>
+          <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Agregar producto
+        </button>
+        <p class="error" data-aviso-stock hidden th:if="${verDisponible}">Una cantidad supera lo que hay en la bodega: el sistema no dejará guardar el documento.</p>
+        <span class="error" th:if="${#fields.hasErrors('lineas')}" th:errors="*{lineas}">Error</span>
+      </div>
+      <div class="totales" th:if="${conValor}">
+        <div><span>Subtotal</span><b data-total-subtotal>$ 0</b></div>
+        <div><span th:text="${'IVA (' + #numbers.formatInteger(tasaIva * 100, 1, 'POINT') + ' %)'}">IVA (19 %)</span><b data-total-iva>$ 0</b></div>
+        <div class="total"><span>Total estimado</span><b data-total-total>$ 0</b></div>
+      </div>
+      <div class="totales" th:unless="${conValor}">
+        <div class="total"><span>Unidades</span><b data-total-unidades>0</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

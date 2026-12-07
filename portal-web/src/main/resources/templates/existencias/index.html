@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Inventario', 'Control', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Inventario</h1>
+      <p class="subtitulo">Cuánto hay de cada producto, en qué bodega está y cuánto vale.</p>
+    </div>
+    <a class="boton secundario" th:href="@{/reportes/inventario.csv(bodegaId=${bodegaId}, productoId=${productoId})}">
+      <svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg>Descargar en Excel
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <!-- Cifras clave: siempre sobre todo el inventario -->
+  <div class="cuadricula k4">
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Unidades en bodega</span>
+        <span class="kpi-icono"><svg class="icono" aria-hidden="true"><use href="#i-capas"/></svg></span></div>
+      <div class="kpi-cifra num"><span th:attr="data-contar=${unidades}">0</span></div>
+      <div class="kpi-pie"><span th:text="${'repartidas en ' + bodegasConStock + (bodegasConStock == 1 ? ' bodega' : ' bodegas')}">en 2 bodegas</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Valor del inventario</span>
+        <span class="kpi-icono verde"><svg class="icono" aria-hidden="true"><use href="#i-grafico"/></svg></span></div>
+      <div class="kpi-cifra num"><span th:attr="data-contar=${valor}, data-prefijo='$ '">0</span></div>
+      <div class="kpi-pie"><span>a costo de compra</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Productos con existencias</span>
+        <span class="kpi-icono"><svg class="icono" aria-hidden="true"><use href="#i-caja"/></svg></span></div>
+      <div class="kpi-cifra num"><span th:attr="data-contar=${productosConStock}">0</span></div>
+      <div class="kpi-pie"><span>con al menos una unidad</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Por reponer</span>
+        <span class="kpi-icono" th:classappend="${bajoMinimo != null and bajoMinimo > 0} ? 'rojo' : 'verde'"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg></span></div>
+      <div class="kpi-cifra num" th:if="${bajoMinimo != null}"><span th:attr="data-contar=${bajoMinimo}">0</span></div>
+      <div class="kpi-cifra apagada" th:unless="${bajoMinimo != null}">—</div>
+      <div class="kpi-pie">
+        <span th:if="${bajoMinimo == null}">no disponible por ahora</span>
+        <span th:if="${bajoMinimo != null and bajoMinimo == 0}">todos sobre su mínimo</span>
+        <span th:if="${bajoMinimo != null and bajoMinimo > 0}">por debajo de su mínimo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock total por producto frente a su mínimo y máximo (necesita el catálogo; si no responde, solo este bloque se apaga) -->
+  <div class="degradado" role="status" th:if="${resumenError != null}" style="margin-bottom:20px">
+    <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+    <p th:text="${resumenError}">No disponible.</p>
+  </div>
+  <div class="tarjeta" th:if="${resumen != null}" style="margin-bottom:20px">
+    <div class="tarjeta-cab">
+      <h2>Stock por producto</h2>
+      <span class="nota">Suma de todas las bodegas frente al mínimo y máximo de cada producto</span>
+    </div>
+    <div class="tabla-interna">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th><th class="num">Stock total</th><th class="num">Mín. – máx.</th><th>Nivel</th><th>Estado</th><th class="num">Sugerido</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="r : ${resumen}">
+            <td>
+              <div class="fuerte" th:text="${r.nombre}">Arroz 500 g</div>
+              <div class="suave"><span class="codigo" th:text="${r.codigo}">ARR-500</span> · <span th:text="${r.unidadMedida}">UND</span></div>
+            </td>
+            <td class="num fuerte" th:text="${#numbers.formatInteger(r.total, 1, 'POINT')}">480</td>
+            <td class="num suave" th:text="${r.stockMinimo + ' – ' + r.stockMaximo}">50 – 500</td>
+            <td style="min-width:150px">
+              <div class="nivel" th:classappend="${r.nivel == 'BAJO'} ? 'bajo' : (${r.nivel == 'EXCESO'} ? 'exceso')"
+                   role="img" th:attr="aria-label=${r.porcentaje() + ' % del máximo'}">
+                <i th:style="${'width:' + r.porcentaje() + '%'}"></i>
+              </div>
+            </td>
+            <td>
+              <span class="etiqueta con-punto"
+                    th:classappend="${r.nivel == 'BAJO'} ? 'mal' : (${r.nivel == 'EXCESO'} ? 'aviso' : 'ok')"
+                    th:text="${r.nivel == 'BAJO'} ? 'Reponer' : (${r.nivel == 'EXCESO'} ? 'Exceso' : 'Normal')">Normal</span>
+            </td>
+            <td class="num">
+              <span class="fuerte" th:if="${r.sugeridoComprar > 0}"
+                    th:text="${'Comprar ' + #numbers.formatInteger(r.sugeridoComprar, 1, 'POINT')}">Comprar 100</span>
+              <span class="suave" th:unless="${r.sugeridoComprar > 0}">—</span>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(resumen)}">
+            <td colspan="6" class="vacio">Todavía no hay productos en el catálogo.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Detalle por bodega, con filtros -->
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <form class="filtros" th:action="@{/existencias}" method="get">
+        <select name="bodegaId" data-autoenviar aria-label="Filtrar por bodega">
+          <option value="">Todas las bodegas</option>
+          <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.texto}"
+                  th:selected="${b.id == bodegaId}">Bodega Puerto</option>
+        </select>
+        <select name="productoId" data-autoenviar aria-label="Filtrar por producto">
+          <option value="">Todos los productos</option>
+          <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.texto}"
+                  th:selected="${p.id == productoId}">ARR-500 · Arroz 500 g</option>
+        </select>
+        <a class="boton fantasma pequeno" th:if="${bodegaId != null or productoId != null}" th:href="@{/existencias}">Quitar filtros</a>
+      </form>
+      <span class="contador"><span th:text="${#lists.size(existencias)}">7</span> registros</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Producto</th><th>Bodega</th><th class="num">Cantidad</th><th class="num">Costo unitario</th>
+          <th class="num">Valor</th><th>Actualizado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="e : ${existencias}" th:classappend="${e.cantidad == 0} ? 'fila-inactiva'">
+          <td>
+            <div class="fuerte" th:text="${e.productoNombre}">Arroz 500 g</div>
+            <div class="suave"><span class="codigo" th:text="${e.productoCodigo}">ARR-500</span></div>
+          </td>
+          <td th:text="${e.bodegaNombre}">Bodega Puerto</td>
+          <td class="num fuerte" th:text="${#numbers.formatInteger(e.cantidad, 1, 'POINT') + ' ' + e.unidadMedida}">230 UND</td>
+          <td class="num" th:text="${'$ ' + #numbers.formatDecimal(e.costoUnitario, 1, 'POINT', 0, 'COMMA')}">$ 1.800</td>
+          <td class="num fuerte" th:text="${'$ ' + #numbers.formatDecimal(e.valorTotal, 1, 'POINT', 0, 'COMMA')}">$ 414.000</td>
+          <td class="suave" th:text="${#temporals.format(e.fechaActualizacion, 'dd/MM/yyyy HH:mm')}">06/12/2026 09:30</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(existencias)}">
+          <td colspan="6" class="vacio">No hay existencias para mostrar con estos filtros.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

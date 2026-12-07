@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  PIEZAS REUTILIZABLES de las pantallas de trabajo (catálogos, inventario, despachos).
+  Se incluyen con  th:replace="~{fragments/componentes :: nombre(argumentos)}".
+  Los campos de formulario deben ir dentro de un <form th:object="${...}">.
+-->
+
+<!-- Avisos que llegan de otra petición (flash): "mensaje" en verde y "error" en rojo -->
+<th:block th:fragment="mensajes">
+  <div class="mensaje ok" role="status" th:if="${mensaje}">
+    <svg class="icono" aria-hidden="true"><use href="#i-ok"/></svg><p th:text="${mensaje}"></p>
+  </div>
+  <div class="mensaje mal" role="alert" th:if="${error}">
+    <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><p th:text="${error}"></p>
+  </div>
+</th:block>
+
+<!-- Errores del formulario que no pertenecen a un campo concreto (por ejemplo, un servicio que no responde) -->
+<div class="mensaje mal" role="alert" th:fragment="erroresGenerales" th:if="${#fields.hasGlobalErrors()}">
+  <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+  <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+</div>
+
+<!-- Campo de texto: etiqueta + caja + ayuda opcional + error. tipo: text, email, tel... -->
+<div class="campo" th:fragment="texto(campo, etiqueta, tipo, ayuda)">
+  <label th:for="${campo}" th:text="${etiqueta}">Etiqueta</label>
+  <input th:type="${tipo}" th:field="*{__${campo}__}" th:classappend="${#fields.hasErrors(campo)} ? 'invalido'">
+  <span class="ayuda" th:if="${ayuda != null}" th:text="${ayuda}">Ayuda</span>
+  <span class="error" th:if="${#fields.hasErrors(campo)}" th:errors="*{__${campo}__}">Error</span>
+</div>
+
+<!-- Campo numérico (paso = 1 para enteros, 0.01 para dinero) -->
+<div class="campo" th:fragment="numero(campo, etiqueta, paso, ayuda)">
+  <label th:for="${campo}" th:text="${etiqueta}">Etiqueta</label>
+  <input type="number" min="0" th:attr="step=${paso}" th:field="*{__${campo}__}"
+         th:classappend="${#fields.hasErrors(campo)} ? 'invalido'" inputmode="decimal">
+  <span class="ayuda" th:if="${ayuda != null}" th:text="${ayuda}">Ayuda</span>
+  <span class="error" th:if="${#fields.hasErrors(campo)}" th:errors="*{__${campo}__}">Error</span>
+</div>
+
+<!-- Área de texto de varias líneas, a todo el ancho del formulario -->
+<div class="campo ancho-completo" th:fragment="area(campo, etiqueta)">
+  <label th:for="${campo}" th:text="${etiqueta}">Etiqueta</label>
+  <textarea rows="3" th:field="*{__${campo}__}" th:classappend="${#fields.hasErrors(campo)} ? 'invalido'"></textarea>
+  <span class="error" th:if="${#fields.hasErrors(campo)}" th:errors="*{__${campo}__}">Error</span>
+</div>
+
+<!--
+  Botón de activar / desactivar de una fila. url: dirección a la que se envía; activo: estado actual;
+  titulo y aviso: texto del cuadro de confirmación que se muestra antes de desactivar.
+  Conserva en el envío los filtros de la lista (ver inactivos y categoría) para volver a la misma vista.
+-->
+<form th:fragment="botonEstado(url, activo, titulo, aviso)" th:action="${url}" method="post">
+  <input type="hidden" name="activo" th:value="${!activo}">
+  <input type="hidden" name="inactivos" value="true" th:if="${verInactivos}">
+  <input type="hidden" name="categoria" th:if="${categoriaSeleccionada != null}" th:value="${categoriaSeleccionada}">
+  <button th:if="${activo}" class="boton-icono peligro" type="submit" title="Desactivar" aria-label="Desactivar"
+          th:attr="data-confirmar=${aviso}, data-confirmar-titulo=${titulo}" data-confirmar-boton="Desactivar">
+    <svg class="icono" aria-hidden="true"><use href="#i-bloquear"/></svg>
+  </button>
+  <button th:unless="${activo}" class="boton-icono exito" type="submit" title="Activar" aria-label="Activar">
+    <svg class="icono" aria-hidden="true"><use href="#i-encender"/></svg>
+  </button>
+</form>
+
+<!-- Etiqueta de estado de un registro del catálogo -->
+<span th:fragment="estado(activo)" th:class="${activo} ? 'etiqueta ok con-punto' : 'etiqueta apagada con-punto'"
+      th:text="${activo} ? 'Activo' : 'Inactivo'">Activo</span>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, grupo, contenido)">
+<!--
+  ESTRUCTURA COMÚN de todas las páginas internas: barra lateral + encabezado + contenido + pie.
+
+  Cada página la usa así (solo escribe su <main>; todo lo demás lo pone este archivo):
+
+      <html th:replace="~{fragments/layout :: pagina('Productos', 'Catálogos', ~{::main})}">
+      <body>
+        <main> ...contenido de la página... </main>
+      </body>
+      </html>
+
+  Parámetros:  titulo    texto de la pestaña y último tramo de las migas de pan
+               grupo     tramo intermedio de las migas ("Catálogos", "Operación"...); '' si no aplica
+               contenido el <main> de la página que llama
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#5b4de6">
+  <title th:text="${titulo} + ' · Logística'">Logística</title>
+  <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b4de6'/%3E%3Cpath d='M7 12l9-5 9 5v9l-9 5-9-5z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M7 12l9 5 9-5M16 17v9' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <script th:src="@{/js/transicion.js}"></script>
+</head>
+<body class="app">
+  <svg th:replace="~{fragments/iconos :: sprite}"></svg>
+
+  <div class="shell">
+
+    <!-- Barra lateral: marca y módulos según el rol -->
+    <aside class="lateral" id="lateral">
+      <a class="lateral-marca" th:href="@{/principal}">
+        <svg th:replace="~{fragments/base :: logo}"></svg>
+        Logística
+      </a>
+      <!-- (th:replace pesa más que th:if en un mismo elemento; por eso la condición va en un th:block aparte) -->
+      <th:block th:if="${usuarioActual != null}">
+        <nav th:replace="~{fragments/menu :: modulos}"></nav>
+      </th:block>
+      <div class="lateral-pie">Logística · versión 1.0</div>
+    </aside>
+    <div class="velo" data-cerrar-menu></div>
+
+    <div class="zona-principal">
+
+      <!-- Encabezado: migas de pan, estado del sistema (solo administrador) y menú del usuario -->
+      <header class="superior">
+        <button class="btn-menu" type="button" data-abrir-menu aria-controls="lateral" aria-label="Abrir el menú">
+          <svg class="icono" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+
+        <nav class="migas" aria-label="Ruta de navegación">
+          <a th:href="@{/principal}" aria-label="Inicio"><svg class="icono" aria-hidden="true"><use href="#i-inicio"/></svg></a>
+          <th:block th:if="${grupo != null and !#strings.isEmpty(grupo)}">
+            <span class="sep" aria-hidden="true">/</span>
+            <span class="grupo-miga" th:text="${grupo}">Catálogos</span>
+          </th:block>
+          <span class="sep" aria-hidden="true">/</span>
+          <span class="actual" aria-current="location" th:text="${titulo}">Página</span>
+        </nav>
+
+        <div class="superior-datos" th:if="${usuarioActual != null}">
+          <!-- Estado del sistema (solo el administrador lo ve): lo rellena js/app.js consultando /portal/estado -->
+          <div class="menu-flotante" th:if="${permisos != null and permisos.admin}">
+            <button class="dato" type="button" data-flotante="panelServicios" aria-haspopup="true" aria-expanded="false">
+              <span class="circulo" data-estado-circulo><svg class="icono" aria-hidden="true"><use href="#i-actividad"/></svg></span>
+              <span class="texto-dato">
+                <span class="rotulo">Estado del sistema</span>
+                <span class="linea">
+                  <span class="valor" data-estado-total><span class="esqueleto"></span></span>
+                  <span class="etiqueta apagada" data-estado-etiqueta>verificando</span>
+                </span>
+              </span>
+            </button>
+            <div class="flotante" id="panelServicios">
+              <h4>Módulos</h4>
+              <div data-estado-lista></div>
+              <p class="nota">Se actualiza cada 15 segundos.</p>
+            </div>
+          </div>
+
+          <!-- Usuario con sesión -->
+          <div class="menu-flotante">
+            <button class="dato" type="button" data-flotante="panelUsuario" aria-haspopup="true" aria-expanded="false">
+              <span class="circulo" th:text="${iniciales}">AA</span>
+              <span class="texto-dato">
+                <span class="rotulo" th:text="${nombreUsuario != null ? nombreUsuario : usuarioActual}">Nombre</span>
+                <span class="linea" th:text="${rolPrincipal}">Rol</span>
+              </span>
+            </button>
+            <div class="flotante" id="panelUsuario">
+              <div class="quien">
+                <b th:text="${nombreUsuario != null ? nombreUsuario : usuarioActual}">Nombre</b>
+                <span th:text="${'@' + usuarioActual + ' · ' + rolPrincipal}">@usuario · Rol</span>
+              </div>
+              <form th:action="@{/logout}" method="post">
+                <button class="fila-menu peligro" type="submit">
+                  <svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg>Cerrar sesión
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="superior-datos" th:unless="${usuarioActual != null}">
+          <a class="boton" th:href="@{/login}">Iniciar sesión</a>
+        </div>
+      </header>
+
+      <!-- Aquí se inserta el <main> de cada página -->
+      <main th:replace="${contenido}">contenido de la página</main>
+
+      <footer class="pie-pagina">
+        <span>© 2026 Logística</span>
+        <span>Inventario y cadena de suministro</span>
+      </footer>
+    </div>
+  </div>
+
+  <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

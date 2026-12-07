@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Kardex', 'Control', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Kardex</h1>
+      <p class="subtitulo">El historial de todo lo que entró y salió, con el saldo que quedó después de cada movimiento.</p>
+    </div>
+    <a class="boton secundario"
+       th:href="@{/reportes/movimientos.csv(productoId=${productoId}, bodegaId=${bodegaId}, tipo=${tipo}, concepto=${concepto}, desde=${desde}, hasta=${hasta})}">
+      <svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg>Descargar en Excel
+    </a>
+  </div>
+
+  <div class="mensaje mal" role="alert" th:if="${error != null}">
+    <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><p th:text="${error}"></p>
+  </div>
+
+  <div class="tabla-contenedor">
+    <form class="filtros-rejilla" th:action="@{/movimientos}" method="get">
+      <div class="campo">
+        <label for="productoId">Producto</label>
+        <select id="productoId" name="productoId">
+          <option value="">Todos</option>
+          <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.texto}" th:selected="${p.id == productoId}">ARR-500 · Arroz 500 g</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="bodegaId">Bodega</label>
+        <select id="bodegaId" name="bodegaId">
+          <option value="">Todas</option>
+          <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.texto}" th:selected="${b.id == bodegaId}">Bodega Puerto</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="tipo">Movimiento</label>
+        <select id="tipo" name="tipo">
+          <option value="">Entradas y salidas</option>
+          <option value="ENTRADA" th:selected="${tipo == 'ENTRADA'}">Solo entradas</option>
+          <option value="SALIDA" th:selected="${tipo == 'SALIDA'}">Solo salidas</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="concepto">Motivo</label>
+        <select id="concepto" name="concepto">
+          <option value="">Todos</option>
+          <option th:each="c : ${conceptos}" th:value="${c.key}" th:text="${c.value}" th:selected="${c.key == concepto}">Despacho</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="desde">Desde</label>
+        <input type="date" id="desde" name="desde" th:value="${desde}" th:attr="max=${hoy}">
+      </div>
+      <div class="campo">
+        <label for="hasta">Hasta</label>
+        <input type="date" id="hasta" name="hasta" th:value="${hasta}" th:attr="max=${hoy}">
+      </div>
+      <div class="acciones">
+        <button class="boton" type="submit">Filtrar</button>
+        <a class="boton secundario" th:if="${hayFiltros}" th:href="@{/movimientos}">Limpiar</a>
+      </div>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th><th>Producto</th><th>Bodega</th><th>Motivo</th><th class="num">Cantidad</th><th class="num">Saldo</th>
+          <th>Documento</th><th>Usuario</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="m : ${movimientos}">
+          <td class="suave" th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">06/12/2026 09:30</td>
+          <td>
+            <div class="fuerte" th:text="${m.productoNombre}">Arroz 500 g</div>
+            <div class="suave"><span class="codigo" th:text="${m.productoCodigo}">ARR-500</span></div>
+          </td>
+          <td th:text="${m.bodegaNombre}">Bodega Puerto</td>
+          <td><span class="etiqueta" th:classappend="${m.esEntrada()} ? 'ok' : 'aviso'" th:text="${m.conceptoLegible()}">Despacho</span></td>
+          <td class="num">
+            <span th:class="${m.esEntrada()} ? 'mov-mas' : 'mov-menos'"
+                  th:text="${(m.esEntrada() ? '+' : '−') + #numbers.formatInteger(m.cantidad, 1, 'POINT')}">+100</span>
+          </td>
+          <td class="num fuerte" th:text="${#numbers.formatInteger(m.saldo, 1, 'POINT')}">230</td>
+          <td><span class="codigo" th:text="${m.referencia != null} ? ${m.referencia} : '—'">ENT-00001</span></td>
+          <td class="suave" th:text="${m.usuario}">admin</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(movimientos)}">
+          <td colspan="8" class="vacio" th:text="${hayFiltros} ? 'No hay movimientos con estos filtros.' : 'Todavía no hay movimientos registrados.'">Sin movimientos.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="nota-pie" th:if="${#lists.size(movimientos) >= 300}">
+      Se muestran los 300 movimientos más recientes. Afine los filtros o descargue el reporte en Excel para ver el historial completo.
+    </div>
+  </div>
+</main>
+</body>
+</html>

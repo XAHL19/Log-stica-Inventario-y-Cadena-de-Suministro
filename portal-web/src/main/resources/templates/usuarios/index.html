@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Usuarios y roles', 'Administración', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Usuarios y roles</h1>
+      <p class="subtitulo">Los usuarios nuevos se registran sin rol. Asígneles uno para que puedan trabajar.</p>
+    </div>
+  </div>
+
+  <div class="mensaje ok" role="status" th:if="${mensaje}">
+    <svg class="icono" aria-hidden="true"><use href="#i-ok"/></svg><p th:text="${mensaje}"></p>
+  </div>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Filtrar por nombre, usuario o correo" data-filtrar="tablaUsuarios" aria-label="Filtrar usuarios">
+      </div>
+      <span class="contador"><span th:text="${#lists.size(usuarios)}">4</span> usuarios</span>
+    </div>
+
+    <table id="tablaUsuarios">
+      <thead>
+        <tr><th>Usuario</th><th>Correo</th><th>Roles</th><th>Estado</th><th>Último acceso</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${usuarios}" data-fila>
+          <td>
+            <div class="con-avatar">
+              <span class="avatar" th:text="${u.iniciales()}">AA</span>
+              <div>
+                <div class="fuerte" th:text="${u.nombreCompleto}">Nombre</div>
+                <div class="suave" th:text="${'@' + u.login}">@login</div>
+              </div>
+            </div>
+          </td>
+          <td th:text="${u.email}">correo</td>
+          <td>
+            <div class="apilado">
+              <span th:each="r : ${u.roles}" th:class="${r == 'ROLE_USER'} ? 'etiqueta aviso' : 'etiqueta primaria'"
+                    th:text="${etiquetaRol.apply(r)}">Rol</span>
+            </div>
+          </td>
+          <td>
+            <div class="apilado">
+              <span th:class="${u.enabled} ? 'etiqueta ok con-punto' : 'etiqueta apagada con-punto'" th:text="${u.enabled} ? 'Activo' : 'Inactivo'">Activo</span>
+              <span class="etiqueta mal" th:if="${u.bloqueada}">Bloqueada</span>
+            </div>
+          </td>
+          <td class="suave" th:text="${u.ultimoAcceso != null} ? ${#temporals.format(u.ultimoAcceso, 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+          <td class="acciones-fila">
+            <form th:if="${u.bloqueada}" th:action="@{/usuarios/desbloquear/{id}(id=${u.id})}" method="post">
+              <button class="boton pequeno secundario" type="submit"
+                      data-confirmar="La cuenta podrá iniciar sesión de inmediato." data-confirmar-titulo="¿Desbloquear la cuenta?" data-confirmar-boton="Desbloquear">
+                <svg class="icono" aria-hidden="true"><use href="#i-desbloquear"/></svg>Desbloquear
+              </button>
+            </form>
+            <a class="boton-icono" th:href="@{/usuarios/editar/{id}(id=${u.id})}" title="Editar roles" aria-label="Editar roles">
+              <svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg>
+            </a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="6" class="vacio">No hay usuarios registrados.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

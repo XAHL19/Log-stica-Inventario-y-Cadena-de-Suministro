@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Editar usuario', 'Administración', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${'Usuario ' + usuario.login}">Usuario</h1>
+      <p class="subtitulo" th:text="${usuario.nombreCompleto + ' · ' + usuario.email}">Nombre · correo</p>
+    </div>
+    <a class="boton secundario" th:href="@{/usuarios/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a la lista</a>
+  </div>
+
+  <div class="mensaje mal" role="alert" th:if="${error}">
+    <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><p th:text="${error}"></p>
+  </div>
+
+  <div class="cuadricula dos-un-tercio">
+    <form class="formulario ancho" th:action="@{/usuarios/editar/{id}(id=${usuario.id})}" method="post">
+      <div class="ancho-completo">
+        <label>Roles asignados</label>
+        <label class="opcion" th:each="r : ${rolesAsignables}">
+          <input type="checkbox" name="roles" th:value="${r}" th:checked="${#lists.contains(usuario.roles, r)}">
+          <span th:text="${etiquetaRol.apply(r)}">Rol</span>
+        </label>
+      </div>
+      <div class="ancho-completo">
+        <label class="opcion">
+          <input type="checkbox" name="enabled" value="true" th:checked="${usuario.enabled}">
+          <span>Cuenta activa (puede iniciar sesión)</span>
+        </label>
+      </div>
+      <div class="acciones">
+        <button class="boton" type="submit">Guardar cambios</button>
+        <a class="boton secundario" th:href="@{/usuarios/}">Cancelar</a>
+      </div>
+    </form>
+
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Qué puede hacer cada rol</h2></div>
+      <div class="tarjeta-cuerpo">
+        <p><span class="etiqueta primaria">Administrador</span><br>Todo el sistema, incluida la gestión de usuarios y roles.</p>
+        <p><span class="etiqueta primaria">Coordinador logístico</span><br>Catálogos, entradas, salidas, transferencias, órdenes de despacho (crear, asignar, cancelar), inventario y reportes. Puede anular entradas y salidas.</p>
+        <p><span class="etiqueta primaria">Auxiliar de bodega</span><br>Consulta catálogos; registra entradas, salidas y transferencias; despacha la mercancía (pasa a EN RUTA); consulta inventario y reportes.</p>
+        <p><span class="etiqueta primaria">Transportador</span><br>Solo ve los despachos que tiene asignados y registra la entrega o la devolución.</p>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

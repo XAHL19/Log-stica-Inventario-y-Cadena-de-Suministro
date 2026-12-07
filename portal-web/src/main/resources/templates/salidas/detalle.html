@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${'Salida ' + doc.numero}, 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${'Salida ' + doc.numero}">Salida SAL-00001</h1>
+      <p class="subtitulo">
+        <span class="etiqueta con-punto" th:classappend="${doc.anulada()} ? 'apagada' : 'ok'"
+              th:text="${doc.anulada()} ? 'Anulada' : 'Registrada'">Registrada</span>
+        · el <span th:text="${#temporals.format(doc.fechaCreacion, 'dd/MM/yyyy HH:mm')}">06/12/2026 09:30</span>
+        por <b th:text="${doc.usuario}">admin</b>
+      </p>
+    </div>
+    <div class="acciones" style="margin-top:0">
+      <a class="boton secundario" th:href="@{/salidas/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a salidas</a>
+      <form th:if="${permisos.anular and !doc.anulada()}" th:action="@{/salidas/{id}/anular(id=${doc.id})}" method="post">
+        <button class="boton peligro" type="submit" data-confirmar-boton="Anular salida"
+                th:attr="data-confirmar-titulo=${'¿Anular la salida ' + doc.numero + '?'}"
+                data-confirmar="Las unidades de esta salida regresarán a la bodega de origen y el movimiento quedará en el kardex.">
+          <svg class="icono" aria-hidden="true"><use href="#i-bloquear"/></svg>Anular salida
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+  <div class="mensaje aviso" role="status" th:if="${doc.anulada()}">
+    <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+    <p>Esta salida está anulada: sus unidades ya regresaron a la bodega.</p>
+  </div>
+
+  <div class="cuadricula dos-un-tercio">
+    <div class="tarjeta">
+      <div class="tarjeta-cab">
+        <h2>Productos que salieron</h2>
+        <span class="nota" th:text="${#lists.size(doc.lineas) + (#lists.size(doc.lineas) == 1 ? ' producto' : ' productos')}">2 productos</span>
+      </div>
+      <div class="tabla-interna">
+        <table>
+          <thead>
+            <tr><th>Producto</th><th class="num">Cantidad</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="l : ${doc.lineas}">
+              <td>
+                <div class="fuerte" th:text="${l.productoNombre}">Arroz 500 g</div>
+                <div class="suave"><span class="codigo" th:text="${l.productoCodigo}">ARR-500</span></div>
+              </td>
+              <td class="num fuerte" th:text="${#numbers.formatInteger(l.cantidad, 1, 'POINT')}">20</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="num">Total de unidades</td>
+              <td class="num" th:text="${#numbers.formatInteger(#aggregates.sum(doc.lineas.![cantidad]), 1, 'POINT')}">20</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Datos de la salida</h2></div>
+      <dl class="ficha">
+        <div><dt>Tipo</dt><dd th:text="${doc.tipoLegible()}">Venta</dd></div>
+        <div><dt>Bodega de origen</dt><dd th:text="${doc.bodegaNombre}">Bodega Puerto</dd></div>
+        <div th:if="${doc.clienteNombre != null}"><dt>Cliente</dt><dd th:text="${doc.clienteNombre}">Supermercado La Bahía</dd></div>
+        <div><dt>Fecha</dt><dd th:text="${#temporals.format(doc.fecha, 'dd/MM/yyyy')}">06/12/2026</dd></div>
+        <div><dt>Motivo</dt><dd th:text="${doc.motivo}">Venta de mostrador</dd></div>
+      </dl>
+    </div>
+  </div>
+</main>
+</body>
+</html>

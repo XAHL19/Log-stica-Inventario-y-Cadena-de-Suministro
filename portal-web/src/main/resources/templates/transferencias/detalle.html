@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${'Transferencia ' + doc.numero}, 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${'Transferencia ' + doc.numero}">Transferencia TRF-00001</h1>
+      <p class="subtitulo">
+        Registrada el <span th:text="${#temporals.format(doc.fechaCreacion, 'dd/MM/yyyy HH:mm')}">06/12/2026 09:30</span>
+        por <b th:text="${doc.usuario}">admin</b>
+      </p>
+    </div>
+    <a class="boton secundario" th:href="@{/transferencias/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a transferencias</a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <div class="flujo" style="margin-bottom:20px" aria-label="Ruta del traslado">
+    <span class="paso" th:text="${doc.bodegaOrigenNombre}">Bodega Puerto</span>
+    <svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg>
+    <span class="paso" th:text="${doc.bodegaDestinoNombre}">Centro de distribución Cali</span>
+  </div>
+
+  <div class="cuadricula dos-un-tercio">
+    <div class="tarjeta">
+      <div class="tarjeta-cab">
+        <h2>Productos trasladados</h2>
+        <span class="nota" th:text="${#lists.size(doc.lineas) + (#lists.size(doc.lineas) == 1 ? ' producto' : ' productos')}">2 productos</span>
+      </div>
+      <div class="tabla-interna">
+        <table>
+          <thead>
+            <tr><th>Producto</th><th class="num">Cantidad</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="l : ${doc.lineas}">
+              <td>
+                <div class="fuerte" th:text="${l.productoNombre}">Arroz 500 g</div>
+                <div class="suave"><span class="codigo" th:text="${l.productoCodigo}">ARR-500</span></div>
+              </td>
+              <td class="num fuerte" th:text="${#numbers.formatInteger(l.cantidad, 1, 'POINT')}">20</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="num">Total de unidades</td>
+              <td class="num" th:text="${#numbers.formatInteger(#aggregates.sum(doc.lineas.![cantidad]), 1, 'POINT')}">20</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Datos del traslado</h2></div>
+      <dl class="ficha">
+        <div><dt>Bodega de origen</dt><dd th:text="${doc.bodegaOrigenNombre}">Bodega Puerto</dd></div>
+        <div><dt>Bodega de destino</dt><dd th:text="${doc.bodegaDestinoNombre}">Centro de distribución Cali</dd></div>
+        <div><dt>Fecha</dt><dd th:text="${#temporals.format(doc.fecha, 'dd/MM/yyyy')}">06/12/2026</dd></div>
+        <div><dt>Responsable</dt><dd th:text="${doc.responsable != null and !#strings.isEmpty(doc.responsable)} ? ${doc.responsable} : '—'">Responsable</dd></div>
+        <div th:if="${doc.observacion != null and !#strings.isEmpty(doc.observacion)}"><dt>Observación</dt><dd th:text="${doc.observacion}">Sin novedad</dd></div>
+      </dl>
+    </div>
+  </div>
+</main>
+</body>
+</html>

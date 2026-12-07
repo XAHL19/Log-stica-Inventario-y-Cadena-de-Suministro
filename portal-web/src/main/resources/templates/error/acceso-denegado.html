@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Acceso denegado', '', ~{::main})}">
+<body>
+<main>
+  <div class="tarjeta pagina-error">
+    <div class="codigo-error rojo">403</div>
+    <h1>Acceso denegado</h1>
+    <p>Su rol no permite entrar a esta página. Si cree que es un error, pida al administrador que revise sus permisos.</p>
+    <div class="acciones">
+      <a class="boton" th:href="@{/principal}">Volver al tablero</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

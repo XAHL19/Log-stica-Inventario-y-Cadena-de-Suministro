@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Sección no disponible', '', ~{::main})}">
+<body>
+<main>
+  <div class="tarjeta pagina-error">
+    <div class="codigo-error ambar">503</div>
+    <h1>Esta sección no está disponible por ahora</h1>
+    <p th:text="${mensaje}">No pudimos comunicarnos con el módulo.</p>
+    <p>El resto de la aplicación sigue funcionando y no se perdió ningún dato.</p>
+    <div class="acciones">
+      <a class="boton" href="javascript:location.reload()"><svg class="icono" aria-hidden="true"><use href="#i-refrescar"/></svg>Reintentar</a>
+      <a class="boton secundario" th:href="@{/principal}">Volver al tablero</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

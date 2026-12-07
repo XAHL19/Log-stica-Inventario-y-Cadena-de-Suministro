@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Bodegas', 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Bodegas</h1>
+      <p class="subtitulo">Los lugares donde se guarda la mercancía. Cada bodega lleva su propio inventario.</p>
+    </div>
+    <a class="boton" th:if="${permisos.editarCatalogos}" th:href="@{/bodegas/crear}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Nueva bodega
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Buscar por nombre, código o ciudad" data-filtrar="tablaBodegas" aria-label="Buscar bodegas">
+      </div>
+      <form class="filtros" th:action="@{/bodegas/}" method="get">
+        <label class="opcion">
+          <input type="checkbox" name="inactivos" value="true" data-autoenviar th:checked="${verInactivos}">
+          <span>Ver inactivas</span>
+        </label>
+      </form>
+      <span class="contador"><span th:text="${#lists.size(bodegas)}">3</span> bodegas</span>
+    </div>
+
+    <table id="tablaBodegas">
+      <thead>
+        <tr>
+          <th>Bodega</th><th>Ciudad</th><th>Responsable</th><th class="num">Unidades guardadas</th><th>Estado</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="b : ${bodegas}" data-fila th:classappend="${!b.activo} ? 'fila-inactiva'">
+          <td>
+            <div class="fuerte" th:text="${b.nombre}">Bodega Puerto</div>
+            <div class="suave"><span class="codigo" th:text="${b.codigo}">BOD-BUN</span></div>
+          </td>
+          <td>
+            <div th:text="${b.ciudad}">Buenaventura</div>
+            <div class="suave" th:if="${b.direccion != null and !#strings.isEmpty(b.direccion)}" th:text="${b.direccion}">Muelle 3</div>
+          </td>
+          <td>
+            <div th:text="${b.responsable != null and !#strings.isEmpty(b.responsable)} ? ${b.responsable} : '—'">Responsable</div>
+            <div class="suave" th:if="${b.telefono != null and !#strings.isEmpty(b.telefono)}" th:text="${b.telefono}">300 000 0000</div>
+          </td>
+          <td class="num fuerte" th:text="${#numbers.formatInteger(b.unidades, 1, 'POINT')}">411</td>
+          <td><span th:replace="~{fragments/componentes :: estado(${b.activo})}">Activo</span></td>
+          <td class="acciones-fila" th:if="${permisos.editarCatalogos}">
+            <a class="boton-icono" th:href="@{/bodegas/editar/{id}(id=${b.id})}" title="Editar" aria-label="Editar">
+              <svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg>
+            </a>
+            <th:block th:replace="~{fragments/componentes :: botonEstado(@{/bodegas/estado/{id}(id=${b.id})}, ${b.activo}, '¿Desactivar la bodega?', 'La bodega dejará de ofrecerse en entradas, salidas y transferencias. Solo puede desactivarse si ya no guarda mercancía; su historial se conserva y puede reactivarse cuando quiera.')}"></th:block>
+          </td>
+          <td th:unless="${permisos.editarCatalogos}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(bodegas)}">
+          <td colspan="6" class="vacio">No hay bodegas para mostrar.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Guía de estilo', 'Administración', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Guía de estilo</h1>
+      <p class="subtitulo">Las piezas del diseño del portal, con <strong>datos de ejemplo</strong>. Copie el bloque que necesite en sus pantallas.</p>
+    </div>
+  </div>
+
+  <!-- Cifras clave -->
+  <h2 class="seccion">Tarjetas con cifras</h2>
+  <div class="cuadricula k4">
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Unidades en inventario</span><span class="kpi-icono"><svg class="icono" aria-hidden="true"><use href="#i-capas"/></svg></span></div>
+      <div class="kpi-cifra num"><span data-contar="12847">0</span></div>
+      <div class="kpi-pie"><span class="delta">+18,2%</span><span>frente al mes anterior</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Despachos en ruta</span><span class="kpi-icono verde"><svg class="icono" aria-hidden="true"><use href="#i-camion"/></svg></span></div>
+      <div class="kpi-cifra num"><span data-contar="24">0</span></div>
+      <div class="kpi-pie"><span class="delta ok">+3 hoy</span><span>entregas a tiempo</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Valor del inventario</span><span class="kpi-icono ambar"><svg class="icono" aria-hidden="true"><use href="#i-reporte"/></svg></span></div>
+      <div class="kpi-cifra num"><span data-contar="124563" data-prefijo="$">0</span></div>
+      <div class="kpi-pie"><span class="delta">+7,1%</span><span>frente al trimestre</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Productos bajo el mínimo</span><span class="kpi-icono rojo"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg></span></div>
+      <div class="kpi-cifra num"><span data-contar="5">0</span></div>
+      <div class="kpi-pie"><span class="delta mal">+15,3%</span><span>revisar compras</span></div>
+    </div>
+  </div>
+
+  <!-- Gráfico combinado -->
+  <h2 class="seccion">Gráfico</h2>
+  <div class="tarjeta" style="margin-bottom:20px">
+    <div class="tarjeta-cab"><h2>Movimientos del año</h2><span class="nota">Datos de ejemplo · pase el ratón sobre un mes</span></div>
+    <div class="tarjeta-cuerpo"><div class="grafico" th:attr="data-grafico=${ejemploGrafico}"></div></div>
+  </div>
+
+  <div class="cuadricula k2">
+    <!-- Botones y etiquetas -->
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Botones</h2></div>
+      <div class="tarjeta-cuerpo">
+        <div class="acciones" style="margin:0 0 16px">
+          <button class="boton" type="button"><svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Principal</button>
+          <button class="boton secundario" type="button">Secundario</button>
+          <button class="boton fantasma" type="button">Fantasma</button>
+          <button class="boton exito" type="button">Éxito</button>
+          <button class="boton peligro" type="button">Peligro</button>
+          <button class="boton pequeno" type="button">Pequeño</button>
+          <button class="boton" type="button" disabled>Desactivado</button>
+        </div>
+        <div class="acciones" style="margin:0 0 16px">
+          <button class="boton-icono" type="button" aria-label="Editar"><svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg></button>
+          <button class="boton-icono exito" type="button" aria-label="Activar"><svg class="icono" aria-hidden="true"><use href="#i-encender"/></svg></button>
+          <button class="boton-icono peligro" type="button" aria-label="Eliminar"><svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg></button>
+        </div>
+        <form method="post" onsubmit="return false">
+          <button class="boton peligro" type="submit"
+                  data-confirmar="Esta acción no se puede deshacer." data-confirmar-titulo="¿Seguro que desea continuar?" data-confirmar-boton="Sí, continuar">
+            Probar el cuadro de confirmación
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Etiquetas y mensajes</h2></div>
+      <div class="tarjeta-cuerpo">
+        <div class="apilado" style="margin-bottom:16px">
+          <span class="etiqueta ok con-punto">Entregado</span>
+          <span class="etiqueta info con-punto">En ruta</span>
+          <span class="etiqueta aviso con-punto">Pendiente</span>
+          <span class="etiqueta mal con-punto">Devuelto</span>
+          <span class="etiqueta apagada con-punto">Cancelado</span>
+          <span class="etiqueta primaria">Coordinador</span>
+        </div>
+        <div class="mensaje ok"><svg class="icono" aria-hidden="true"><use href="#i-ok"/></svg><p>Operación realizada correctamente.</p></div>
+        <div class="mensaje aviso"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><p>El stock quedará por debajo del mínimo.</p></div>
+        <div class="mensaje mal"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><p>No hay existencias suficientes en la bodega.</p></div>
+        <div class="mensaje info" style="margin-bottom:0"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg><p>Los cambios aplican en el próximo inicio de sesión.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario y tabla -->
+  <div class="cuadricula k2">
+    <form class="formulario ancho" onsubmit="return false">
+      <div class="campo"><label for="ejCodigo">Código</label><input id="ejCodigo" value="ARR-500" placeholder="SKU"></div>
+      <div class="campo"><label for="ejNombre">Nombre</label><input id="ejNombre" placeholder="Arroz 500 g"></div>
+      <div class="campo"><label for="ejCategoria">Categoría</label>
+        <select id="ejCategoria"><option>Alimentos</option><option>Aseo</option></select></div>
+      <div class="campo"><label for="ejPrecio">Precio de venta</label><input id="ejPrecio" class="invalido" value="-5">
+        <span class="error">El precio no puede ser negativo</span></div>
+      <div class="campo ancho-completo"><label class="opcion"><input type="checkbox" checked> <span>Producto activo</span></label></div>
+      <div class="acciones"><button class="boton" type="submit">Guardar</button><button class="boton secundario" type="button">Cancelar</button></div>
+    </form>
+
+    <div class="tabla-contenedor">
+      <div class="barra-herramientas">
+        <div class="campo-buscar"><svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+          <input type="search" placeholder="Buscar producto" data-filtrar="tablaEjemplo" aria-label="Buscar"></div>
+        <span class="contador">3 de 3</span>
+      </div>
+      <table id="tablaEjemplo">
+        <thead><tr><th>Código</th><th>Producto</th><th class="num">Existencias</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          <tr data-fila><td class="fuerte">ARR-500</td><td>Arroz 500 g</td><td class="num">320</td><td><span class="etiqueta ok con-punto">Normal</span></td>
+            <td class="acciones-fila"><button class="boton-icono" type="button" aria-label="Editar"><svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg></button></td></tr>
+          <tr data-fila><td class="fuerte">ACE-1L</td><td>Aceite 1 litro</td><td class="num">18</td><td><span class="etiqueta aviso con-punto">Bajo el mínimo</span></td>
+            <td class="acciones-fila"><button class="boton-icono" type="button" aria-label="Editar"><svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg></button></td></tr>
+          <tr data-fila><td class="fuerte">DET-1K</td><td>Detergente 1 kg</td><td class="num">0</td><td><span class="etiqueta mal con-punto">Agotado</span></td>
+            <td class="acciones-fila"><button class="boton-icono" type="button" aria-label="Editar"><svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg></button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pasos y línea de tiempo del despacho -->
+  <h2 class="seccion">Seguimiento de un despacho</h2>
+  <div class="cuadricula k2">
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Pasos de la orden</h2></div>
+      <div class="tarjeta-cuerpo">
+        <ol class="pasos">
+          <li class="hecho" data-n="1">Pendiente</li>
+          <li class="actual" data-n="2">En ruta</li>
+          <li data-n="3">Entregado</li>
+        </ol>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Historial</h2></div>
+      <div class="tarjeta-cuerpo">
+        <ul class="linea-tiempo">
+          <li><b>En ruta</b> · asignado a Tomás Transportador<div class="cuando">06/12/2026 10:42</div></li>
+          <li><b>Pendiente</b> · orden creada por Carlos Coordinador<div class="cuando">06/12/2026 09:15</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paleta -->
+  <h2 class="seccion">Paleta</h2>
+  <div class="accesos">
+    <div class="acceso-rapido"><span class="kpi-icono" style="background:#5b4de6"></span><span>Primario<small>#5B4DE6</small></span></div>
+    <div class="acceso-rapido"><span class="kpi-icono" style="background:#eeecfd"></span><span>Primario claro<small>#EEECFD</small></span></div>
+    <div class="acceso-rapido"><span class="kpi-icono" style="background:#139266"></span><span>Éxito<small>#139266</small></span></div>
+    <div class="acceso-rapido"><span class="kpi-icono" style="background:#dc3545"></span><span>Peligro<small>#DC3545</small></span></div>
+    <div class="acceso-rapido"><span class="kpi-icono" style="background:#a8650a"></span><span>Aviso<small>#A8650A</small></span></div>
+    <div class="acceso-rapido"><span class="kpi-icono" style="background:#1b1e3d"></span><span>Tinta<small>#1B1E3D</small></span></div>
+  </div>
+
+  <script th:src="@{/js/grafico.js}"></script>
+</main>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${permisos.soloTransportador ? 'Mis despachos' : 'Despachos'}, 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${permisos.soloTransportador} ? 'Mis despachos' : 'Despachos'">Despachos</h1>
+      <p class="subtitulo" th:if="${!permisos.soloTransportador}">Pedidos que salen de una bodega hacia un cliente, con su transportador y el seguimiento de cada paso.</p>
+      <p class="subtitulo" th:if="${permisos.soloTransportador}">Los envíos que tiene asignados. Ábralos para registrar la entrega o la devolución.</p>
+    </div>
+    <a class="boton" th:if="${permisos.gestionDespachos}" th:href="@{/despachos/crear}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Nuevo despacho
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <!-- Despachos que quedaron a medias: el inventario no alcanzó a confirmar. Se completan repitiendo la acción. -->
+  <div class="mensaje aviso" role="status" th:if="${resumen != null and resumen.porConfirmar > 0}">
+    <svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg>
+    <p>
+      <b th:text="${resumen.porConfirmar == 1 ? '1 despacho está' : resumen.porConfirmar + ' despachos están'}">1 despacho está</b>
+      esperando la confirmación del inventario. Ábralo y repita la acción pendiente para completarlo; no se duplicará nada.
+    </p>
+  </div>
+
+  <!-- Cifras clave (si el conteo falla, la lista de abajo sigue funcionando) -->
+  <div class="cuadricula k4" th:if="${resumen != null}">
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Pendientes</span>
+        <span class="kpi-icono ambar"><svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg></span></div>
+      <div class="kpi-cifra num"><span th:attr="data-contar=${resumen.pendientes}">0</span></div>
+      <div class="kpi-pie"><span>por salir de la bodega</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>En ruta</span>
+        <span class="kpi-icono"><svg class="icono" aria-hidden="true"><use href="#i-camion"/></svg></span></div>
+      <div class="kpi-cifra num"><span th:attr="data-contar=${resumen.enRuta}">0</span></div>
+      <div class="kpi-pie"><span>de camino al cliente</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Entregados</span>
+        <span class="kpi-icono verde"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+      <div class="kpi-cifra num"><span th:attr="data-contar=${resumen.entregados}">0</span></div>
+      <div class="kpi-pie"><span>recibidos por el cliente</span></div>
+    </div>
+    <div class="tarjeta kpi">
+      <div class="kpi-titulo"><span>Devueltos o cancelados</span>
+        <span class="kpi-icono" th:classappend="${resumen.devueltos > 0} ? 'rojo' : 'verde'"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg></span></div>
+      <div class="kpi-cifra num"><span th:attr="data-contar=${resumen.devueltos + resumen.cancelados}">0</span></div>
+      <div class="kpi-pie"><span th:text="${resumen.devueltos + ' devueltos · ' + resumen.cancelados + ' cancelados'}">0 devueltos · 0 cancelados</span></div>
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Buscar por número, cliente o bodega" data-filtrar="tablaDespachos" aria-label="Buscar despachos">
+      </div>
+      <form class="filtros" th:action="@{/despachos/}" method="get">
+        <select name="estado" data-autoenviar aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option th:each="e : ${estados}" th:value="${e.key}" th:text="${e.value}"
+                  th:selected="${e.key == estadoFiltro}">Pendiente</option>
+        </select>
+      </form>
+      <span class="contador"><span th:text="${#lists.size(despachos)}">4</span> despachos</span>
+    </div>
+
+    <table id="tablaDespachos">
+      <thead>
+        <tr>
+          <th>Despacho</th><th>Fecha</th><th>Cliente</th><th>Bodega</th>
+          <th th:if="${!permisos.soloTransportador}">Transportador</th>
+          <th class="num">Total</th><th>Estado</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="d : ${despachos}" data-fila th:classappend="${d.estado == 'CANCELADO'} ? 'fila-inactiva'">
+          <td><a class="fuerte codigo" th:href="@{/despachos/{id}(id=${d.id})}" th:text="${d.numero}">DSP-00001</a></td>
+          <td th:text="${#temporals.format(d.fecha, 'dd/MM/yyyy')}">07/12/2026</td>
+          <td th:text="${d.clienteNombre}">Supermercado La Bahía</td>
+          <td th:text="${d.bodegaNombre}">Bodega Puerto</td>
+          <td th:if="${!permisos.soloTransportador}" th:text="${d.transportadorNombre}">Tomás Transportador</td>
+          <td class="num fuerte" th:text="${'$ ' + #numbers.formatDecimal(d.total, 1, 'POINT', 0, 'COMMA')}">$ 1.200.000</td>
+          <td>
+            <span th:replace="~{fragments/estados :: despacho(${d.estado}, ${d.estadoEtiqueta})}"></span>
+            <span class="etiqueta aviso" th:if="${d.porConfirmar()}" title="Falta confirmar con el inventario: abra el despacho y repita la acción">Por confirmar</span>
+          </td>
+          <td class="acciones-fila">
+            <a class="boton-icono" th:href="@{/despachos/{id}(id=${d.id})}" title="Ver detalle" aria-label="Ver detalle">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(despachos)}">
+          <td colspan="8" class="vacio" th:if="${estadoFiltro != null}">No hay despachos en ese estado.</td>
+          <td colspan="8" class="vacio" th:if="${estadoFiltro == null and permisos.soloTransportador}">No tiene despachos asignados por ahora.</td>
+          <td colspan="8" class="vacio" th:if="${estadoFiltro == null and !permisos.soloTransportador}">Todavía no hay despachos registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="nota-pie" th:if="${#lists.size(despachos) >= 300}">Se muestran los 300 despachos más recientes.</div>
+  </div>
+</main>
+</body>
+</html>

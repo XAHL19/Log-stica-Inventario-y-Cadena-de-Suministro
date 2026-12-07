@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Nueva entrada', 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Nueva entrada</h1>
+      <p class="subtitulo">Registre la mercancía que llegó de un proveedor. El stock de la bodega aumenta al guardar.</p>
+    </div>
+    <a class="boton secundario" th:href="@{/entradas/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a entradas</a>
+  </div>
+
+  <form class="formulario ancho" th:object="${entrada}" th:action="@{/entradas/crear}" method="post" novalidate>
+    <th:block th:replace="~{fragments/componentes :: erroresGenerales}"></th:block>
+
+    <div class="campo">
+      <label for="proveedorId">Proveedor</label>
+      <select id="proveedorId" th:field="*{proveedorId}" th:classappend="${#fields.hasErrors('proveedorId')} ? 'invalido'">
+        <option value="">Seleccione un proveedor…</option>
+        <option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.razonSocial}">Distribuidora del Pacífico</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('proveedorId')}" th:errors="*{proveedorId}">Error</span>
+    </div>
+
+    <div class="campo">
+      <label for="bodegaId">Bodega que recibe</label>
+      <select id="bodegaId" th:field="*{bodegaId}" th:classappend="${#fields.hasErrors('bodegaId')} ? 'invalido'">
+        <option value="">Seleccione una bodega…</option>
+        <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.nombre + ' · ' + b.ciudad}">Bodega Puerto · Buenaventura</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('bodegaId')}" th:errors="*{bodegaId}">Error</span>
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha de la entrada</label>
+      <input type="date" id="fecha" th:field="*{fecha}" th:attr="max=${hoy}" th:classappend="${#fields.hasErrors('fecha')} ? 'invalido'">
+      <span class="ayuda">Si la deja vacía se usa la de hoy.</span>
+      <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</span>
+    </div>
+
+    <div th:replace="~{fragments/componentes :: texto('documentoProveedor', 'Factura o remisión del proveedor', 'text', 'Opcional. Ayuda a ubicar el documento físico.')}"></div>
+    <div th:replace="~{fragments/componentes :: area('observacion', 'Observación (opcional)')}"></div>
+
+    <div th:replace="~{fragments/lineas :: editor('costo', false)}"></div>
+
+    <div class="acciones">
+      <button class="boton" type="submit">Registrar entrada</button>
+      <a class="boton secundario" th:href="@{/entradas/}">Cancelar</a>
+    </div>
+  </form>
+
+  <script th:src="@{/js/lineas.js}"></script>
+</main>
+</body>
+</html>

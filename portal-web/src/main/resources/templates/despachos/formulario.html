@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Nuevo despacho', 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Nuevo despacho</h1>
+      <p class="subtitulo">Prepare el envío de un pedido a un cliente. Se le asigna un transportador y queda pendiente hasta que la mercancía salga de la bodega.</p>
+    </div>
+    <a class="boton secundario" th:href="@{/despachos/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a despachos</a>
+  </div>
+
+  <div class="mensaje info" role="note">
+    <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+    <p>Crear el despacho no descuenta nada del inventario: las unidades salen de la bodega cuando usted pulse «Dar salida» en el detalle del despacho.</p>
+  </div>
+
+  <form class="formulario ancho" th:object="${despacho}" th:action="@{/despachos/crear}" method="post" novalidate>
+    <th:block th:replace="~{fragments/componentes :: erroresGenerales}"></th:block>
+
+    <!-- Al elegir el cliente, js/lineas.js copia su dirección en el campo de entrega (si todavía no se ha escrito otra) -->
+    <div class="campo">
+      <label for="clienteId">Cliente</label>
+      <select id="clienteId" th:field="*{clienteId}" data-direccion-destino="direccionEntrega"
+              th:classappend="${#fields.hasErrors('clienteId')} ? 'invalido'">
+        <option value="">Seleccione un cliente…</option>
+        <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombres}"
+                th:attr="data-direccion=${c.direccion != null and !#strings.isEmpty(c.direccion) ? c.direccion + (c.ciudad != null and !#strings.isEmpty(c.ciudad) ? ', ' + c.ciudad : '') : ''}">Supermercado La Bahía</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}">Error</span>
+    </div>
+
+    <div class="campo">
+      <label for="bodegaId">Bodega de donde sale</label>
+      <select id="bodegaId" th:field="*{bodegaId}" data-bodega-stock th:classappend="${#fields.hasErrors('bodegaId')} ? 'invalido'">
+        <option value="">Seleccione una bodega…</option>
+        <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.nombre + ' · ' + b.ciudad}">Bodega Puerto · Buenaventura</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('bodegaId')}" th:errors="*{bodegaId}">Error</span>
+    </div>
+
+    <div class="campo ancho-completo">
+      <label for="direccionEntrega">Dirección de entrega</label>
+      <input type="text" id="direccionEntrega" th:field="*{direccionEntrega}" maxlength="200"
+             th:classappend="${#fields.hasErrors('direccionEntrega')} ? 'invalido'">
+      <span class="ayuda">Se propone la dirección del cliente; puede cambiarla si el pedido va a otro lugar.</span>
+      <span class="error" th:if="${#fields.hasErrors('direccionEntrega')}" th:errors="*{direccionEntrega}">Error</span>
+    </div>
+
+    <div class="campo">
+      <label for="transportadorId">Transportador</label>
+      <select id="transportadorId" th:field="*{transportadorId}" th:classappend="${#fields.hasErrors('transportadorId')} ? 'invalido'">
+        <option value="">Seleccione un transportador…</option>
+        <option th:each="t : ${transportadores}" th:value="${t.id}" th:text="${t.nombreCompleto}">Tomás Transportador</option>
+      </select>
+      <span class="ayuda" th:if="${#lists.isEmpty(transportadores)}">No hay transportadores activos: asigne ese rol a un usuario en «Usuarios y roles».</span>
+      <span class="error" th:if="${#fields.hasErrors('transportadorId')}" th:errors="*{transportadorId}">Error</span>
+    </div>
+
+    <div th:replace="~{fragments/componentes :: texto('vehiculo', 'Vehículo', 'text', 'Placa o identificación. Opcional.')}"></div>
+
+    <div class="campo">
+      <label for="fecha">Fecha del despacho</label>
+      <input type="date" id="fecha" th:field="*{fecha}" th:attr="max=${hoy}" th:classappend="${#fields.hasErrors('fecha')} ? 'invalido'">
+      <span class="ayuda">Si la deja vacía se usa la de hoy.</span>
+      <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</span>
+    </div>
+
+    <div th:replace="~{fragments/componentes :: texto('numeroGuia', 'Número de guía', 'text', 'Opcional. El que le dio la transportadora, si usa una.')}"></div>
+    <div th:replace="~{fragments/componentes :: area('observacion', 'Observación (opcional)')}"></div>
+
+    <!-- Productos con su precio de venta (se propone el del catálogo) y las unidades que hay en la bodega elegida -->
+    <div th:replace="~{fragments/lineas :: editor('precio', true)}"></div>
+
+    <div class="acciones">
+      <button class="boton" type="submit">Crear despacho</button>
+      <a class="boton secundario" th:href="@{/despachos/}">Cancelar</a>
+    </div>
+  </form>
+
+  <script th:src="@{/js/lineas.js}"></script>
+</main>
+</body>
+</html>

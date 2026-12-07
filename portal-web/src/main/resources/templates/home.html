@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: cabecera('Inventario y despachos')}"></head>
+<body class="portada">
+<svg th:replace="~{fragments/iconos :: sprite}"></svg>
+
+<header class="portada-cab">
+  <span class="marca"><svg th:replace="~{fragments/base :: logo}"></svg> Logística</span>
+  <nav class="portada-enlaces" aria-label="Secciones de la página">
+    <a href="#funciones">Funciones</a>
+    <a href="#como-funciona">Cómo funciona</a>
+  </nav>
+  <div class="acciones" style="margin:0">
+    <a class="boton secundario" th:href="@{/registro}">Crear cuenta</a>
+    <a class="boton" th:href="@{/login}">Iniciar sesión</a>
+  </div>
+</header>
+
+<section class="portada-hero">
+  <div>
+    <span class="etiqueta primaria con-punto">Inventario y cadena de suministro</span>
+    <h1 style="margin-top:16px">Todo su inventario y cada despacho, <em>bajo control</em>.</h1>
+    <p class="lead">Registre compras, mueva mercancía entre bodegas y siga cada entrega hasta el cliente.
+      Sin hojas de cálculo y sin perder el rastro de nada.</p>
+    <div class="acciones">
+      <a class="boton" th:href="@{/login}">Entrar al sistema
+        <svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+      <a class="boton secundario" th:href="@{/registro}">Crear una cuenta</a>
+    </div>
+    <ul class="portada-confianza">
+      <li>Existencias al instante</li>
+      <li>Alertas de stock mínimo</li>
+      <li>Permisos por rol</li>
+    </ul>
+  </div>
+
+  <!-- Vista previa del tablero: ilustración con datos de ejemplo -->
+  <div class="vista-previa" aria-hidden="true">
+    <div class="vp-cab"><span>Resumen de la operación</span><small>Datos de ejemplo</small></div>
+    <div class="vp-kpis">
+      <div class="vp-kpi"><span>Unidades en bodega</span><b>12.847</b><i>+18,2%</i></div>
+      <div class="vp-kpi"><span>Despachos en ruta</span><b>24</b><i>+3 hoy</i></div>
+      <div class="vp-kpi"><span>Bajo el mínimo</span><b>5</b><i class="mal">revisar</i></div>
+    </div>
+    <svg class="vp-grafico" viewBox="0 0 460 112" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="vpBarra" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9a90f2" stop-opacity=".6"/>
+          <stop offset="1" stop-color="#5b4de6" stop-opacity=".08"/>
+        </linearGradient>
+      </defs>
+      <line class="eje" x1="8" y1="104.5" x2="452" y2="104.5"/>
+      <rect class="barra" x="14"  y="60" width="22" height="44" rx="4"/>
+      <rect class="barra" x="50"  y="74" width="22" height="30" rx="4"/>
+      <rect class="barra" x="86"  y="48" width="22" height="56" rx="4"/>
+      <rect class="barra" x="122" y="28" width="22" height="76" rx="4"/>
+      <rect class="barra" x="158" y="64" width="22" height="40" rx="4"/>
+      <rect class="barra" x="194" y="42" width="22" height="62" rx="4"/>
+      <rect class="barra" x="230" y="52" width="22" height="52" rx="4"/>
+      <rect class="barra" x="266" y="16" width="22" height="88" rx="4"/>
+      <rect class="barra" x="302" y="34" width="22" height="70" rx="4"/>
+      <rect class="barra" x="338" y="58" width="22" height="46" rx="4"/>
+      <rect class="barra" x="374" y="44" width="22" height="60" rx="4"/>
+      <rect class="barra" x="410" y="54" width="22" height="50" rx="4"/>
+      <path class="linea" d="M25 78 C43 78 43 86 61 86 C79 86 79 70 97 70 C115 70 115 80 133 80 C151 80 151 60 169 60 C187 60 187 72 205 72 C223 72 223 56 241 56 C259 56 259 64 277 64 C295 64 295 50 313 50 C331 50 331 62 349 62 C367 62 367 52 385 52 C403 52 403 58 421 58"/>
+      <circle class="punto" cx="421" cy="58" r="4.5"/>
+    </svg>
+    <div class="vp-lista">
+      <div class="vp-fila"><span><b>DSP-00128</b> · Supermercado La Bahía</span><span class="etiqueta info con-punto">En ruta</span></div>
+      <div class="vp-fila"><span><b>DSP-00127</b> · Tienda Don Pedro</span><span class="etiqueta ok con-punto">Entregado</span></div>
+      <div class="vp-fila"><span><b>DSP-00126</b> · Supermercado La Bahía</span><span class="etiqueta aviso con-punto">Pendiente</span></div>
+    </div>
+    <div class="vp-aviso">
+      <span class="kpi-icono ambar"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg></span>
+      <span><b>Stock bajo</b><small>Aceite 1 litro · quedan 18</small></span>
+    </div>
+  </div>
+</section>
+
+<section class="portada-seccion" id="funciones">
+  <header>
+    <span class="etiqueta primaria">Funciones</span>
+    <h2>Lo que necesita para operar sin sorpresas</h2>
+    <p>Un solo sistema para el catálogo, las bodegas y las entregas, con cada persona viendo lo que le corresponde.</p>
+  </header>
+  <div class="funciones">
+    <article class="funcion">
+      <span class="kpi-icono"><svg class="icono" aria-hidden="true"><use href="#i-caja"/></svg></span>
+      <h3>Catálogo ordenado</h3>
+      <p>Productos, categorías, proveedores y clientes con sus datos y precios en un solo lugar.</p>
+    </article>
+    <article class="funcion">
+      <span class="kpi-icono verde"><svg class="icono" aria-hidden="true"><use href="#i-capas"/></svg></span>
+      <h3>Inventario por bodega</h3>
+      <p>Existencias al instante en cada bodega y aviso cuando un producto baja del mínimo.</p>
+    </article>
+    <article class="funcion">
+      <span class="kpi-icono"><svg class="icono" aria-hidden="true"><use href="#i-transferencia"/></svg></span>
+      <h3>Entradas, salidas y traslados</h3>
+      <p>Cada movimiento queda en el kardex con su fecha, su responsable y el saldo resultante.</p>
+    </article>
+    <article class="funcion">
+      <span class="kpi-icono ambar"><svg class="icono" aria-hidden="true"><use href="#i-camion"/></svg></span>
+      <h3>Despachos con seguimiento</h3>
+      <p>De pendiente a entregado, con el transportador asignado y el historial de cada cambio.</p>
+    </article>
+    <article class="funcion">
+      <span class="kpi-icono rojo"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg></span>
+      <h3>Permisos por rol</h3>
+      <p>Administrador, coordinador, auxiliar de bodega y transportador: cada quien hace lo suyo.</p>
+    </article>
+    <article class="funcion">
+      <span class="kpi-icono verde"><svg class="icono" aria-hidden="true"><use href="#i-reporte"/></svg></span>
+      <h3>Reportes</h3>
+      <p>Existencias, movimientos y despachos listos para revisar o descargar en CSV.</p>
+    </article>
+  </div>
+</section>
+
+<section class="portada-seccion" id="como-funciona">
+  <header>
+    <span class="etiqueta primaria">Cómo funciona</span>
+    <h2>De la compra a la entrega, en tres pasos</h2>
+  </header>
+  <ol class="recorrido" style="margin:0;padding:0">
+    <li>
+      <h3>Organice su catálogo</h3>
+      <p>Cree sus productos y categorías y registre a los proveedores y clientes con los que trabaja.</p>
+    </li>
+    <li>
+      <h3>Controle el inventario</h3>
+      <p>Registre entradas, salidas y traslados entre bodegas: el saldo se actualiza solo.</p>
+    </li>
+    <li>
+      <h3>Despache y haga seguimiento</h3>
+      <p>Cree la orden, asigne un transportador y siga su estado hasta que llegue al cliente.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="portada-cierre">
+  <h2>Empiece a ordenar su operación</h2>
+  <p>Cree su cuenta en un minuto o entre directamente si ya tiene una.</p>
+  <div class="acciones">
+    <a class="boton" th:href="@{/registro}">Crear una cuenta</a>
+    <a class="boton secundario" th:href="@{/login}">Iniciar sesión</a>
+  </div>
+</section>
+
+<footer class="portada-pie">
+  <span>© 2026 Logística</span>
+  <span>Inventario y cadena de suministro</span>
+</footer>
+</body>
+</html>

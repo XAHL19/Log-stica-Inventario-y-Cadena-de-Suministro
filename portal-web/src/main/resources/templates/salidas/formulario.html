@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Nueva salida', 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Nueva salida</h1>
+      <p class="subtitulo">Registre mercancía que sale de una bodega. El stock baja al guardar y no se permite sacar más de lo que hay.</p>
+    </div>
+    <a class="boton secundario" th:href="@{/salidas/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a salidas</a>
+  </div>
+
+  <div class="mensaje info" role="note">
+    <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+    <p>Para enviar pedidos a un cliente con transportador use <a th:href="@{/despachos/}">Despachos</a>: allí el stock se descuenta solo al poner el envío en ruta.</p>
+  </div>
+
+  <form class="formulario ancho" th:object="${salida}" th:action="@{/salidas/crear}" method="post" novalidate>
+    <th:block th:replace="~{fragments/componentes :: erroresGenerales}"></th:block>
+
+    <div class="campo">
+      <label for="tipo">Tipo de salida</label>
+      <select id="tipo" th:field="*{tipo}" th:classappend="${#fields.hasErrors('tipo')} ? 'invalido'">
+        <option th:each="t : ${tipos}" th:value="${t.key}" th:text="${t.value}">Venta</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</span>
+    </div>
+
+    <div class="campo">
+      <label for="bodegaId">Bodega de donde sale</label>
+      <select id="bodegaId" th:field="*{bodegaId}" data-bodega-stock th:classappend="${#fields.hasErrors('bodegaId')} ? 'invalido'">
+        <option value="">Seleccione una bodega…</option>
+        <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.nombre + ' · ' + b.ciudad}">Bodega Puerto · Buenaventura</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('bodegaId')}" th:errors="*{bodegaId}">Error</span>
+    </div>
+
+    <!-- El cliente solo se pide en las ventas (js/lineas.js oculta este bloque en los demás tipos) -->
+    <div class="campo" data-visible-si="tipo=VENTA">
+      <label for="clienteId">Cliente</label>
+      <select id="clienteId" th:field="*{clienteId}" th:classappend="${#fields.hasErrors('clienteId')} ? 'invalido'">
+        <option value="">Seleccione un cliente…</option>
+        <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombres}">Supermercado La Bahía</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}">Error</span>
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha de la salida</label>
+      <input type="date" id="fecha" th:field="*{fecha}" th:attr="max=${hoy}" th:classappend="${#fields.hasErrors('fecha')} ? 'invalido'">
+      <span class="ayuda">Si la deja vacía se usa la de hoy.</span>
+      <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</span>
+    </div>
+
+    <div class="ancho-completo" th:replace="~{fragments/componentes :: texto('motivo', 'Motivo', 'text', 'Por qué sale la mercancía: venta de mostrador, producto vencido, conteo físico...')}"></div>
+
+    <div th:replace="~{fragments/lineas :: editor(null, true)}"></div>
+
+    <div class="acciones">
+      <button class="boton" type="submit">Registrar salida</button>
+      <a class="boton secundario" th:href="@{/salidas/}">Cancelar</a>
+    </div>
+  </form>
+
+  <script th:src="@{/js/lineas.js}"></script>
+</main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Categorías', 'Catálogos', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Categorías</h1>
+      <p class="subtitulo">Agrupan los productos para ordenarlos y filtrarlos. Solo se eliminan las que no tienen productos.</p>
+    </div>
+    <a class="boton" th:if="${permisos.editarCatalogos}" th:href="@{/categorias/crear}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Nueva categoría
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Buscar categoría" data-filtrar="tablaCategorias" aria-label="Buscar categorías">
+      </div>
+      <form class="filtros" th:action="@{/categorias/}" method="get">
+        <label class="opcion">
+          <input type="checkbox" name="inactivos" value="true" data-autoenviar th:checked="${verInactivos}">
+          <span>Ver inactivas</span>
+        </label>
+      </form>
+      <span class="contador"><span th:text="${#lists.size(categorias)}">3</span> categorías</span>
+    </div>
+
+    <table id="tablaCategorias">
+      <thead><tr><th>Categoría</th><th>Descripción</th><th class="num">Productos</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="c : ${categorias}" data-fila th:classappend="${!c.activo} ? 'fila-inactiva'">
+          <td class="fuerte" th:text="${c.nombre}">Alimentos</td>
+          <td class="suave" th:text="${c.descripcion != null and !#strings.isEmpty(c.descripcion)} ? ${c.descripcion} : '—'">Descripción</td>
+          <td class="num">
+            <a th:if="${c.productos > 0}" th:href="@{/productos/(categoria=${c.id})}" th:text="${c.productos}" title="Ver los productos de esta categoría">2</a>
+            <span th:unless="${c.productos > 0}" class="suave">0</span>
+          </td>
+          <td><span th:replace="~{fragments/componentes :: estado(${c.activo})}">Activo</span></td>
+          <td class="acciones-fila" th:if="${permisos.editarCatalogos}">
+            <a class="boton-icono" th:href="@{/categorias/editar/{id}(id=${c.id})}" title="Editar" aria-label="Editar">
+              <svg class="icono" aria-hidden="true"><use href="#i-editar"/></svg>
+            </a>
+            <th:block th:replace="~{fragments/componentes :: botonEstado(@{/categorias/estado/{id}(id=${c.id})}, ${c.activo}, '¿Desactivar la categoría?', 'La categoría dejará de ofrecerse al crear productos. Los productos que ya tiene no cambian.')}"></th:block>
+            <form th:if="${c.productos == 0}" th:action="@{/categorias/eliminar/{id}(id=${c.id})}" method="post">
+              <button class="boton-icono peligro" type="submit" title="Eliminar" aria-label="Eliminar"
+                      data-confirmar="Se eliminará de forma definitiva. Esta acción no se puede deshacer."
+                      data-confirmar-titulo="¿Eliminar la categoría?" data-confirmar-boton="Eliminar">
+                <svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg>
+              </button>
+            </form>
+          </td>
+          <td th:unless="${permisos.editarCatalogos}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(categorias)}"><td colspan="5" class="vacio">No hay categorías para mostrar.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Reportes', 'Control', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Reportes</h1>
+      <p class="subtitulo">Descargue la información en un archivo que abre directamente en Excel.</p>
+    </div>
+  </div>
+
+  <div class="cuadricula k2">
+    <!-- Inventario actual -->
+    <div class="tarjeta">
+      <div class="tarjeta-cab">
+        <h2>Inventario actual</h2>
+        <span class="kpi-icono"><svg class="icono" aria-hidden="true"><use href="#i-capas"/></svg></span>
+      </div>
+      <div class="tarjeta-cuerpo">
+        <p>Cuánto hay de cada producto en cada bodega, con su costo y su valor.</p>
+        <form th:action="@{/reportes/inventario.csv}" method="get" data-descarga>
+          <div class="campo">
+            <label for="invBodega">Bodega</label>
+            <select id="invBodega" name="bodegaId">
+              <option value="">Todas</option>
+              <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.texto}">Bodega Puerto</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="invProducto">Producto</label>
+            <select id="invProducto" name="productoId">
+              <option value="">Todos</option>
+              <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.texto}">ARR-500 · Arroz 500 g</option>
+            </select>
+          </div>
+          <button class="boton" type="submit">
+            <svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg>Descargar inventario
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Movimientos -->
+    <div class="tarjeta">
+      <div class="tarjeta-cab">
+        <h2>Movimientos (kardex)</h2>
+        <span class="kpi-icono"><svg class="icono" aria-hidden="true"><use href="#i-lista"/></svg></span>
+      </div>
+      <div class="tarjeta-cuerpo">
+        <p>Todo lo que entró y salió, con el saldo después de cada movimiento. Hasta 10.000 filas.</p>
+        <form th:action="@{/reportes/movimientos.csv}" method="get" data-descarga>
+          <div class="campo">
+            <label for="movProducto">Producto</label>
+            <select id="movProducto" name="productoId">
+              <option value="">Todos</option>
+              <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.texto}">ARR-500 · Arroz 500 g</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="movBodega">Bodega</label>
+            <select id="movBodega" name="bodegaId">
+              <option value="">Todas</option>
+              <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.texto}">Bodega Puerto</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="movTipo">Movimiento</label>
+            <select id="movTipo" name="tipo">
+              <option value="">Entradas y salidas</option>
+              <option value="ENTRADA">Solo entradas</option>
+              <option value="SALIDA">Solo salidas</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="movConcepto">Motivo</label>
+            <select id="movConcepto" name="concepto">
+              <option value="">Todos</option>
+              <option th:each="c : ${conceptos}" th:value="${c.key}" th:text="${c.value}">Despacho</option>
+            </select>
+          </div>
+          <div class="cuadricula k2" style="margin-bottom:0;gap:12px">
+            <div class="campo">
+              <label for="movDesde">Desde</label>
+              <input type="date" id="movDesde" name="desde" th:attr="max=${hoy}">
+            </div>
+            <div class="campo">
+              <label for="movHasta">Hasta</label>
+              <input type="date" id="movHasta" name="hasta" th:attr="max=${hoy}">
+            </div>
+          </div>
+          <button class="boton" type="submit">
+            <svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg>Descargar movimientos
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="mensaje info" role="note">
+    <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+    <p>Los archivos usan punto y coma como separador y coma decimal, para que Excel en español los abra ordenados en columnas.</p>
+  </div>
+</main>
+</body>
+</html>

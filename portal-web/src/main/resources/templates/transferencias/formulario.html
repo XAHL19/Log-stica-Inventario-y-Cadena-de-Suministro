@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Nueva transferencia', 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Nueva transferencia</h1>
+      <p class="subtitulo">Traslade mercancía de una bodega a otra. Se descuenta en el origen y se suma en el destino en un solo paso.</p>
+    </div>
+    <a class="boton secundario" th:href="@{/transferencias/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a transferencias</a>
+  </div>
+
+  <form class="formulario ancho" th:object="${transferencia}" th:action="@{/transferencias/crear}" method="post" novalidate>
+    <th:block th:replace="~{fragments/componentes :: erroresGenerales}"></th:block>
+
+    <div class="campo">
+      <label for="bodegaOrigenId">Bodega de origen</label>
+      <select id="bodegaOrigenId" th:field="*{bodegaOrigenId}" data-bodega-stock th:classappend="${#fields.hasErrors('bodegaOrigenId')} ? 'invalido'">
+        <option value="">Seleccione la bodega de origen…</option>
+        <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.nombre + ' · ' + b.ciudad}">Bodega Puerto · Buenaventura</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('bodegaOrigenId')}" th:errors="*{bodegaOrigenId}">Error</span>
+    </div>
+
+    <div class="campo">
+      <label for="bodegaDestinoId">Bodega de destino</label>
+      <select id="bodegaDestinoId" th:field="*{bodegaDestinoId}" data-distinta-de="bodegaOrigenId" th:classappend="${#fields.hasErrors('bodegaDestinoId')} ? 'invalido'">
+        <option value="">Seleccione la bodega de destino…</option>
+        <option th:each="b : ${bodegas}" th:value="${b.id}" th:text="${b.nombre + ' · ' + b.ciudad}">Centro de distribución Cali · Cali</option>
+      </select>
+      <span class="error" th:if="${#fields.hasErrors('bodegaDestinoId')}" th:errors="*{bodegaDestinoId}">Error</span>
+    </div>
+
+    <div th:replace="~{fragments/componentes :: texto('responsable', 'Responsable del traslado', 'text', 'Quien lleva o autoriza la mercancía (opcional).')}"></div>
+
+    <div class="campo">
+      <label for="fecha">Fecha del traslado</label>
+      <input type="date" id="fecha" th:field="*{fecha}" th:attr="max=${hoy}" th:classappend="${#fields.hasErrors('fecha')} ? 'invalido'">
+      <span class="ayuda">Si la deja vacía se usa la de hoy.</span>
+      <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</span>
+    </div>
+
+    <div th:replace="~{fragments/componentes :: area('observacion', 'Observación (opcional)')}"></div>
+
+    <div th:replace="~{fragments/lineas :: editor(null, true)}"></div>
+
+    <div class="acciones">
+      <button class="boton" type="submit">Registrar transferencia</button>
+      <a class="boton secundario" th:href="@{/transferencias/}">Cancelar</a>
+    </div>
+  </form>
+
+  <script th:src="@{/js/lineas.js}"></script>
+</main>
+</body>
+</html>

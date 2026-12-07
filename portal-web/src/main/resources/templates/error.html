@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Error', '', ~{::main})}">
+<body>
+<main>
+  <div class="tarjeta pagina-error">
+    <div class="codigo-error" th:classappend="${status == 404} ? '' : 'rojo'" th:text="${status != null ? status : 500}">404</div>
+    <h1 th:text="${status == 404} ? 'Página no encontrada' : 'Ocurrió un error'">Ocurrió un error</h1>
+    <p th:text="${status == 404} ? 'La dirección que pidió no existe en el portal.' : 'Intente de nuevo. Si el problema continúa, avise al administrador.'">Intente de nuevo.</p>
+    <div class="acciones">
+      <a class="boton" th:href="@{/principal}">Volver al tablero</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

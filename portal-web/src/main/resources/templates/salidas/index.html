@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Salidas', 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Salidas</h1>
+      <p class="subtitulo">La mercancía que sale de una bodega por venta directa, merma, ajuste o consumo interno.</p>
+    </div>
+    <a class="boton" th:href="@{/salidas/crear}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Nueva salida
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Buscar por número, cliente, bodega o motivo" data-filtrar="tablaSalidas" aria-label="Buscar salidas">
+      </div>
+      <span class="contador"><span th:text="${#lists.size(salidas)}">3</span> salidas</span>
+    </div>
+
+    <table id="tablaSalidas">
+      <thead>
+        <tr>
+          <th>Salida</th><th>Fecha</th><th>Tipo</th><th>Bodega</th><th>Cliente</th><th>Motivo</th><th>Estado</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="s : ${salidas}" data-fila th:classappend="${s.anulada()} ? 'fila-inactiva'">
+          <td><a class="fuerte codigo" th:href="@{/salidas/{id}(id=${s.id})}" th:text="${s.numero}">SAL-00001</a></td>
+          <td th:text="${#temporals.format(s.fecha, 'dd/MM/yyyy')}">06/12/2026</td>
+          <td>
+            <span class="etiqueta"
+                  th:classappend="${s.tipo == 'VENTA'} ? 'primaria' : (${s.tipo == 'MERMA'} ? 'aviso' : (${s.tipo == 'AJUSTE'} ? 'info' : 'apagada'))"
+                  th:text="${s.tipoLegible()}">Venta</span>
+          </td>
+          <td th:text="${s.bodegaNombre}">Bodega Puerto</td>
+          <td th:text="${s.clienteNombre != null} ? ${s.clienteNombre} : '—'">Supermercado La Bahía</td>
+          <td class="suave" th:text="${#strings.abbreviate(s.motivo, 46)}">Venta de mostrador</td>
+          <td>
+            <span class="etiqueta con-punto" th:classappend="${s.anulada()} ? 'apagada' : 'ok'"
+                  th:text="${s.anulada()} ? 'Anulada' : 'Registrada'">Registrada</span>
+          </td>
+          <td class="acciones-fila">
+            <a class="boton-icono" th:href="@{/salidas/{id}(id=${s.id})}" title="Ver detalle" aria-label="Ver detalle">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(salidas)}">
+          <td colspan="8" class="vacio">Todavía no hay salidas registradas.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="nota-pie" th:if="${#lists.size(salidas) >= 300}">Se muestran las 300 salidas más recientes.</div>
+  </div>
+</main>
+</body>
+</html>

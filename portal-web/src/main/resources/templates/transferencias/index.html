@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina('Transferencias', 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Transferencias</h1>
+      <p class="subtitulo">Traslados de mercancía de una bodega a otra. Lo que sale de una entra en la otra, en un solo paso.</p>
+    </div>
+    <a class="boton" th:href="@{/transferencias/crear}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg>Nueva transferencia
+    </a>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+
+  <div class="tabla-contenedor">
+    <div class="barra-herramientas">
+      <div class="campo-buscar">
+        <svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input type="search" placeholder="Buscar por número, bodega o responsable" data-filtrar="tablaTransferencias" aria-label="Buscar transferencias">
+      </div>
+      <span class="contador"><span th:text="${#lists.size(transferencias)}">1</span> transferencias</span>
+    </div>
+
+    <table id="tablaTransferencias">
+      <thead>
+        <tr><th>Transferencia</th><th>Fecha</th><th>Ruta</th><th>Responsable</th><th>Registrada por</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="t : ${transferencias}" data-fila>
+          <td><a class="fuerte codigo" th:href="@{/transferencias/{id}(id=${t.id})}" th:text="${t.numero}">TRF-00001</a></td>
+          <td th:text="${#temporals.format(t.fecha, 'dd/MM/yyyy')}">06/12/2026</td>
+          <td>
+            <span th:text="${t.bodegaOrigenNombre}">Bodega Puerto</span>
+            <svg class="icono" aria-hidden="true" style="vertical-align:-3px;margin:0 6px;color:var(--tenue)"><use href="#i-flecha"/></svg>
+            <span th:text="${t.bodegaDestinoNombre}">Centro de distribución Cali</span>
+          </td>
+          <td th:text="${t.responsable != null and !#strings.isEmpty(t.responsable)} ? ${t.responsable} : '—'">Responsable</td>
+          <td class="suave" th:text="${t.usuario}">admin</td>
+          <td class="acciones-fila">
+            <a class="boton-icono" th:href="@{/transferencias/{id}(id=${t.id})}" title="Ver detalle" aria-label="Ver detalle">
+              <svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>
+            </a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(transferencias)}">
+          <td colspan="6" class="vacio">Todavía no hay transferencias registradas.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="nota-pie" th:if="${#lists.size(transferencias) >= 300}">Se muestran las 300 transferencias más recientes.</div>
+  </div>
+</main>
+</body>
+</html>

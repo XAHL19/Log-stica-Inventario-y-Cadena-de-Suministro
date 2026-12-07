@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: pagina(${'Entrada ' + doc.numero}, 'Operación', ~{::main})}">
+<body>
+<main>
+  <div class="encabezado-pagina">
+    <div>
+      <h1 th:text="${'Entrada ' + doc.numero}">Entrada ENT-00001</h1>
+      <p class="subtitulo">
+        <span class="etiqueta con-punto" th:classappend="${doc.anulada()} ? 'apagada' : 'ok'"
+              th:text="${doc.anulada()} ? 'Anulada' : 'Registrada'">Registrada</span>
+        · el <span th:text="${#temporals.format(doc.fechaCreacion, 'dd/MM/yyyy HH:mm')}">06/12/2026 09:30</span>
+        por <b th:text="${doc.usuario}">admin</b>
+      </p>
+    </div>
+    <div class="acciones" style="margin-top:0">
+      <a class="boton secundario" th:href="@{/entradas/}"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver a entradas</a>
+      <form th:if="${permisos.anular and !doc.anulada()}" th:action="@{/entradas/{id}/anular(id=${doc.id})}" method="post">
+        <button class="boton peligro" type="submit" data-confirmar-boton="Anular entrada"
+                th:attr="data-confirmar-titulo=${'¿Anular la entrada ' + doc.numero + '?'}"
+                data-confirmar="Las unidades de esta entrada saldrán de la bodega y el movimiento quedará en el kardex. Si alguna ya salió de la bodega, el sistema no permitirá anularla.">
+          <svg class="icono" aria-hidden="true"><use href="#i-bloquear"/></svg>Anular entrada
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <th:block th:replace="~{fragments/componentes :: mensajes}"></th:block>
+  <div class="mensaje aviso" role="status" th:if="${doc.anulada()}">
+    <svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>
+    <p>Esta entrada está anulada: sus unidades ya salieron de la bodega y no cuenta en el inventario.</p>
+  </div>
+
+  <div class="cuadricula dos-un-tercio">
+    <div class="tarjeta">
+      <div class="tarjeta-cab">
+        <h2>Productos recibidos</h2>
+        <span class="nota" th:text="${#lists.size(doc.lineas) + (#lists.size(doc.lineas) == 1 ? ' producto' : ' productos')}">2 productos</span>
+      </div>
+      <div class="tabla-interna">
+        <table>
+          <thead>
+            <tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Costo unitario</th><th class="num">Subtotal</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="l : ${doc.lineas}">
+              <td>
+                <div class="fuerte" th:text="${l.productoNombre}">Arroz 500 g</div>
+                <div class="suave"><span class="codigo" th:text="${l.productoCodigo}">ARR-500</span></div>
+              </td>
+              <td class="num" th:text="${#numbers.formatInteger(l.cantidad, 1, 'POINT')}">100</td>
+              <td class="num" th:text="${'$ ' + #numbers.formatDecimal(l.costoUnitario, 1, 'POINT', 0, 'COMMA')}">$ 1.800</td>
+              <td class="num fuerte" th:text="${'$ ' + #numbers.formatDecimal(l.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 180.000</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr><td colspan="3" class="num">Subtotal</td><td class="num" th:text="${'$ ' + #numbers.formatDecimal(doc.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 0</td></tr>
+            <tr><td colspan="3" class="num" th:text="${'IVA (' + #numbers.formatInteger(tasaIva * 100, 1, 'POINT') + ' %)'}">IVA (19 %)</td><td class="num" th:text="${'$ ' + #numbers.formatDecimal(doc.iva, 1, 'POINT', 0, 'COMMA')}">$ 0</td></tr>
+            <tr><td colspan="3" class="num">Total</td><td class="num" th:text="${'$ ' + #numbers.formatDecimal(doc.total, 1, 'POINT', 0, 'COMMA')}">$ 0</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="tarjeta-cab"><h2>Datos de la entrada</h2></div>
+      <dl class="ficha">
+        <div><dt>Proveedor</dt><dd th:text="${doc.proveedorNombre}">Distribuidora del Pacífico</dd></div>
+        <div><dt>Bodega que recibió</dt><dd th:text="${doc.bodegaNombre}">Bodega Puerto</dd></div>
+        <div><dt>Fecha</dt><dd th:text="${#temporals.format(doc.fecha, 'dd/MM/yyyy')}">06/12/2026</dd></div>
+        <div><dt>Factura o remisión</dt><dd th:text="${doc.documentoProveedor != null and !#strings.isEmpty(doc.documentoProveedor)} ? ${doc.documentoProveedor} : '—'">FAC-1001</dd></div>
+        <div th:if="${doc.observacion != null and !#strings.isEmpty(doc.observacion)}"><dt>Observación</dt><dd th:text="${doc.observacion}">Sin novedad</dd></div>
+      </dl>
+    </div>
+  </div>
+</main>
+</body>
+</html>
