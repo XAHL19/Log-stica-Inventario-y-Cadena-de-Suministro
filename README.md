@@ -328,8 +328,8 @@ cd ..\catalogo-service; .\mvnw.cmd test    # y así en inventario-service, despa
 | catalogo-service | 36 | Reglas de productos y categorías, validaciones, 404, duplicados, permisos por rol. |
 | inventario-service | 52 | Entradas, salidas, transferencias, anulaciones, stock insuficiente, operaciones idempotentes, bloqueos de fila, informes CSV, permisos. |
 | despachos-service | 65 | Máquina de estados, creación con comprobaciones, saga de salida/devolución, **fallas parciales** (tiempo agotado, inventario caído, respuesta perdida, 409 duplicado), clientes HTTP, seguridad. |
-| portal-web | 53 | Tablero por rol y con módulos caídos, matriz de permisos por página, mensajes de despachos ante cada falla, relevo del token y tiempos de espera contra un servidor real, traducción de errores. |
-| **Total** | **223** | |
+| portal-web | 55 | Tablero por rol y con módulos caídos, matriz de permisos por página, destino tras iniciar sesión, mensajes de despachos ante cada falla, relevo del token y tiempos de espera contra un servidor real, traducción de errores. |
+| **Total** | **225** | |
 
 **De punta a punta**, contra los servicios en marcha (necesita los datos de demostración):
 

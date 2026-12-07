@@ -61,8 +61,11 @@ public class SeguridadPortalConfig {
             .formLogin(login -> login
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
-                // Si el usuario llegó pidiendo una página concreta, vuelve a ella; si no, va al tablero.
-                .defaultSuccessUrl("/principal")
+                // Siempre al tablero. Volver a «la última dirección pedida» falla en la práctica: el navegador pide por su
+                // cuenta direcciones que el portal no tiene (con las herramientas de desarrollador abiertas, Chrome pide
+                // /.well-known/appspecific/com.chrome.devtools.json), Spring las guarda porque todo lo no público exige
+                // sesión, y la persona terminaría en un 404 justo después de entrar.
+                .defaultSuccessUrl("/principal", true)
                 .failureHandler(manejadorFallo)
                 .permitAll())
             .logout(logout -> logout

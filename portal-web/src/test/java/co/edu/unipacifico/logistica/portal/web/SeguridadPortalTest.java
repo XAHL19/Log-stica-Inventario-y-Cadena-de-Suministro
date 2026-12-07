@@ -16,12 +16,19 @@ import co.edu.unipacifico.logistica.portal.cliente.CatalogoCliente;
 import co.edu.unipacifico.logistica.portal.cliente.DespachosCliente;
 import co.edu.unipacifico.logistica.portal.cliente.InventarioCliente;
 import co.edu.unipacifico.logistica.portal.cliente.UsuariosCliente;
+import co.edu.unipacifico.logistica.portal.dto.RespuestaLogin;
+import co.edu.unipacifico.logistica.portal.dto.UsuarioResumen;
+import co.edu.unipacifico.logistica.portal.seguridad.Roles;
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -32,6 +39,8 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
  *
  * Cuando la regla de seguridad niega el paso, la petición se reenvía a /acceso-denegado con estado 403; por eso las
  * negaciones se comprueban con status 403 y forward a esa página.
+ *
+ * También se comprueba a dónde lleva el inicio de sesión: siempre al tablero, sin importar qué pidió antes el navegador.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -66,6 +75,13 @@ class SeguridadPortalTest {
     private static RequestPostProcessor transportador() { return user("tomas").roles("TRANSPORTADOR"); }
     private static RequestPostProcessor sinRol() { return user("nuevo").roles("USER"); }
 
+    /** Lo que respondería usuarios-service a un inicio de sesión correcto de la coordinadora (el portal no guarda claves). */
+    private static RespuestaLogin respuestaDeLogin() {
+        UsuarioResumen datos = new UsuarioResumen(2L, "coord", "Coordinadora de prueba", "coord@ejemplo.test",
+                List.of(Roles.COORDINADOR), null);
+        return new RespuestaLogin("token-de-prueba", "Bearer", Instant.now().plusSeconds(600), datos);
+    }
+
     // ------------------------------------------------------------------ sin sesión
 
     @Test
@@ -80,6 +96,41 @@ class SeguridadPortalTest {
     void paginasPublicas() throws Exception {
         mvc.perform(get("/login")).andExpect(status().isOk());
         mvc.perform(get("/home")).andExpect(status().isOk());
+    }
+
+    // ------------------------------------------------------------------ a dónde lleva el inicio de sesión
+
+    @Test
+    @DisplayName("Al entrar se llega al tablero")
+    void alEntrarVaAlTablero() throws Exception {
+        when(usuarios.iniciarSesion("coord", "clave-de-prueba")).thenReturn(respuestaDeLogin());
+
+        mvc.perform(post("/login").with(csrf()).param("username", "coord").param("password", "clave-de-prueba"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/principal"));
+    }
+
+    /**
+     * Regresión del «404 después de iniciar sesión». Con las herramientas de desarrollador abiertas, el navegador pide
+     * por su cuenta direcciones que el portal no tiene (Chrome pide /.well-known/appspecific/com.chrome.devtools.json).
+     * Como todo lo que no es público exige sesión, esa petición quedaba guardada como «la página que la persona quería»
+     * y, al entrar, la llevaba a un «404 Página no encontrada» con la dirección terminada en ?continue.
+     */
+    @Test
+    @DisplayName("Al entrar se llega al tablero aunque el navegador haya pedido antes una dirección que el portal no tiene")
+    void alEntrarNoSeVuelveAUnaDireccionInexistente() throws Exception {
+        when(usuarios.iniciarSesion("coord", "clave-de-prueba")).thenReturn(respuestaDeLogin());
+        MockHttpSession sesion = new MockHttpSession();
+
+        // Sin sesión, el navegador pide en segundo plano una dirección inexistente: el portal lo manda al inicio de sesión.
+        mvc.perform(get("/.well-known/appspecific/com.chrome.devtools.json").session(sesion).accept(MediaType.ALL))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+
+        // La persona entra con su usuario y su clave: debe ir al tablero, no a lo que pidió el navegador.
+        mvc.perform(post("/login").session(sesion).with(csrf()).param("username", "coord").param("password", "clave-de-prueba"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/principal"));
     }
 
     // ------------------------------------------------------------------ lectura de páginas por rol
