@@ -1,2 +1,4 @@
-/mvnw text eol=lf
+# El script mvnw de cada aplicación se ejecuta en Linux/macOS: debe terminar las líneas con LF.
+mvnw text eol=lf
 *.cmd text eol=crlf
+*.sh text eol=lf
